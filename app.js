@@ -13,6 +13,15 @@
   const BACKUP_EVERY_DAYS = 7;
   const BACKUP_EVERY_CHANGES = 15;
   const FEEDBACK_AFTER = 3;
+  const DRAFT_KEY = "dekrou_draft";
+  const DRAFT_MAX_AGE_MS = 12 * 3600 * 1000;
+
+  // Tarifs d'exemple (à régler par chaque pressing dans Réglages)
+  const DEFAULT_CATALOG = [
+    ["Chemise", 500], ["Pantalon", 600], ["T-shirt", 400], ["Polo", 500],
+    ["Robe", 1000], ["Jupe", 600], ["Veste", 1500], ["Costume", 2500],
+    ["Boubou", 1500], ["Drap", 1000], ["Couverture", 2000], ["Rideau", 1500],
+  ].map(([name, price]) => ({ name, price }));
   const PHONE_PREFIX = "225";
   const APP_NAME = "DEKROU PRESSING";
 
@@ -29,6 +38,15 @@
     phone: $("clientPhone"),
     items: $("itemsDescription"),
     total: $("totalAmount"),
+    catalogGrid: $("catalogGrid"),
+    catalogHint: $("catalogHint"),
+    customRow: $("customRow"),
+    customName: $("customName"),
+    customPrice: $("customPrice"),
+    cartRecap: $("cartRecap"),
+    cartClear: $("cartClear"),
+    clientNames: $("clientNames"),
+    setCatalog: $("setCatalog"),
     advance: $("advanceAmount"),
     pickup: $("pickupDate"),
     balance: $("balanceDisplay"),
@@ -76,6 +94,8 @@
   let isPro = false;
   let currentView = "home";
   let currentFilter = "active";
+  let cart = [];            // [{ name, price, qty }]
+  let totalManual = false;  // true si le total a été modifié à la main
 
   // Utilitaires
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => (
@@ -141,6 +161,162 @@
     }
   }
 
+  // Catalogue d'articles
+  const getCatalog = () => (Array.isArray(settings.catalog) ? settings.catalog : DEFAULT_CATALOG);
+
+  function sanitizeCatalog(list) {
+    return (Array.isArray(list) ? list : [])
+      .map((c) => ({ name: String((c && c.name) || "").trim().slice(0, 40), price: Math.max(0, Math.round(Number(c && c.price) || 0)) }))
+      .filter((c) => c.name)
+      .slice(0, 60);
+  }
+
+  // "Chemise : 500" ou "Chemise 500" -> { name, price }
+  function parseCatalog(text) {
+    return sanitizeCatalog(String(text).split("\n").map((line) => {
+      const m = /^\s*(.*?\S)\s*[:=]?\s*(\d[\d\s.]*)\s*(?:fcfa|f)?\s*$/i.exec(line);
+      return m ? { name: m[1].replace(/[:=]\s*$/, "").trim(), price: parseInt(m[2].replace(/\D/g, ""), 10) } : null;
+    }).filter(Boolean));
+  }
+
+  const catalogToText = (list) => list.map((c) => `${c.name} : ${c.price}`).join("\n");
+
+  // Panier
+  const cartTotal = () => cart.reduce((s, l) => s + l.price * l.qty, 0);
+  const qtyOf = (name, price) => cart.filter((l) => l.name === name && l.price === price).reduce((s, l) => s + l.qty, 0);
+
+  function addToCart(name, price, qty = 1) {
+    const line = cart.find((l) => l.name === name && l.price === price);
+    if (line) line.qty += qty; else cart.push({ name, price, qty });
+    cartChanged();
+  }
+
+  function removeFromCart(name, price) {
+    const i = cart.findIndex((l) => l.name === name && l.price === price);
+    if (i < 0) return;
+    cart[i].qty -= 1;
+    if (cart[i].qty <= 0) cart.splice(i, 1);
+    cartChanged();
+  }
+
+  function cartChanged() {
+    if (!totalManual) el.total.value = cart.length ? String(cartTotal()) : "";
+    renderCart();
+    calculateBalance();
+    saveDraft();
+  }
+
+  const haptic = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* ignoré */ } };
+
+  function renderCart() {
+    const catalog = getCatalog();
+    el.catalogHint.classList.toggle("hidden", Array.isArray(settings.catalog));
+    el.catalogGrid.innerHTML = catalog.map((c, i) => {
+      const q = qtyOf(c.name, c.price);
+      return `
+        <div class="rounded-2xl border p-2.5 ${q ? "border-blue-700 bg-blue-50" : "border-slate-200 bg-white"}">
+          <button type="button" data-action="add" data-id="${i}" class="block min-h-[44px] w-full text-left">
+            <span class="block text-[15px] font-bold leading-tight">${escapeHtml(c.name)}</span>
+            <span class="block text-[13px] tabular-nums text-slate-500">${fcfa.format(c.price)} FCFA</span>
+          </button>
+          <div class="mt-1 flex items-center justify-between">
+            <button type="button" data-action="sub" data-id="${i}" aria-label="Retirer ${escapeHtml(c.name)}" class="flex h-11 w-11 items-center justify-center rounded-full border text-2xl leading-none ${q ? "border-slate-300 bg-white text-slate-800" : "border-slate-200 bg-slate-50 text-slate-300"}">−</button>
+            <span class="text-xl font-bold tabular-nums ${q ? "text-blue-800" : "text-slate-300"}">${q}</span>
+            <button type="button" data-action="add" data-id="${i}" aria-label="Ajouter ${escapeHtml(c.name)}" class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-800 text-2xl leading-none text-white">+</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    // Lignes hors catalogue (ajoutées à la main) : on les retire d'un geste
+    const lines = cart.map((l, i) => `
+      <div class="flex items-center justify-between gap-2">
+        <span class="min-w-0 break-words">${l.qty} × ${escapeHtml(l.name)}</span>
+        <span class="flex shrink-0 items-center gap-2">
+          <span class="font-semibold tabular-nums">${fmtMoney(l.price * l.qty)}</span>
+          <button type="button" data-action="drop" data-id="${i}" aria-label="Retirer la ligne ${escapeHtml(l.name)}" class="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700">✕</button>
+        </span>
+      </div>`).join("");
+    el.cartRecap.innerHTML = lines;
+    el.cartRecap.classList.toggle("hidden", !cart.length);
+    el.cartClear.classList.toggle("hidden", !cart.length);
+  }
+
+  function addCustomItem() {
+    const name = el.customName.value.trim();
+    const price = amount(el.customPrice);
+    if (!name) { showToast("Indiquez le nom de l'article.", "error"); el.customName.focus(); return; }
+    addToCart(name, price);
+    el.customName.value = "";
+    el.customPrice.value = "";
+    el.customRow.classList.add("hidden");
+    haptic();
+  }
+
+  // Brouillon : on ne perd rien si un appel interrompt la saisie
+  function saveDraft() {
+    try {
+      const draft = {
+        ts: Date.now(), name: el.name.value, phone: el.phone.value, note: el.items.value,
+        advance: el.advance.value, pickup: el.pickup.value, cart, total: el.total.value, totalManual,
+      };
+      const empty = !draft.name && !draft.phone && !draft.note && !cart.length && !draft.advance;
+      if (empty) localStorage.removeItem(DRAFT_KEY); else localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (e) { /* stockage indisponible : on continue sans brouillon */ }
+  }
+
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignoré */ }
+  }
+
+  function restoreDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (!d || Date.now() - d.ts > DRAFT_MAX_AGE_MS) { clearDraft(); return; }
+      el.name.value = String(d.name || "");
+      el.phone.value = String(d.phone || "");
+      el.items.value = String(d.note || "");
+      el.advance.value = String(d.advance || "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d.pickup || "")) el.pickup.value = d.pickup;
+      cart = sanitizeLines(d.cart);
+      totalManual = !!d.totalManual;
+      el.total.value = String(d.total || "");
+    } catch (e) { clearDraft(); }
+  }
+
+  function sanitizeLines(list) {
+    return (Array.isArray(list) ? list : [])
+      .map((l) => ({
+        name: String((l && l.name) || "").slice(0, 40),
+        price: Math.max(0, Math.round(Number(l && l.price) || 0)),
+        qty: Math.max(1, Math.min(999, Math.round(Number(l && l.qty) || 1))),
+      }))
+      .filter((l) => l.name);
+  }
+
+  const composeItems = (lines, note) =>
+    lines.map((l) => `${l.qty} × ${l.name}`).join(", ") + (note ? (lines.length ? " — " : "") + note : "");
+
+  // Clients connus : proposer leur numéro quand on retape un nom
+  function knownClients() {
+    const seen = new Map();
+    for (const d of deposits) {
+      const key = d.name.trim().toLowerCase();
+      if (key && !seen.has(key)) seen.set(key, { name: d.name, phone: d.phone || "" });
+    }
+    return seen;
+  }
+
+  function refreshClientList() {
+    el.clientNames.innerHTML = Array.from(knownClients().values()).slice(0, 60)
+      .map((c) => `<option value="${escapeHtml(c.name)}"></option>`).join("");
+  }
+
+  function onNameInput() {
+    const known = knownClients().get(el.name.value.trim().toLowerCase());
+    if (known && known.phone && !el.phone.value.trim()) el.phone.value = known.phone.replace(new RegExp("^" + PHONE_PREFIX), "");
+    saveDraft();
+  }
+
   // Réglages du pressing
   function loadSettings() {
     try {
@@ -150,12 +326,14 @@
       settings = {};
     }
     el.headerName.textContent = settings.name || "Gestion des dépôts";
+    renderCart();
   }
 
   function openSettings() {
     el.setName.value = settings.name || "";
     el.setPhone.value = settings.phone || "";
     el.setAddress.value = settings.address || "";
+    el.setCatalog.value = catalogToText(getCatalog());
     openModal(el.settingsModal);
   }
 
@@ -167,7 +345,14 @@
       el.setName.focus();
       return;
     }
-    settings = { name, phone: el.setPhone.value.trim(), address: el.setAddress.value.trim() };
+    const catalogText = el.setCatalog.value.trim();
+    const catalog = parseCatalog(catalogText);
+    if (catalogText && !catalog.length) {
+      showToast("Tarifs non compris. Exemple : Chemise : 500", "error");
+      el.setCatalog.focus();
+      return;
+    }
+    settings = { name, phone: el.setPhone.value.trim(), address: el.setAddress.value.trim(), catalog };
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     loadSettings();
     closeModals();
@@ -359,6 +544,8 @@
         balance: Math.max(0, d.balance), pickupDate: String(d.pickupDate || ""), createdAt: String(d.createdAt || ""),
         ...(/^\d{4}-\d{2}-\d{2}$/.test(d.readyAt || "") ? { readyAt: d.readyAt } : {}),
         ...(/^\d{4}-\d{2}-\d{2}$/.test(d.pickedAt || "") ? { pickedAt: d.pickedAt } : {}),
+        ...(Array.isArray(d.lines) && d.lines.length ? { lines: sanitizeLines(d.lines) } : {}),
+        ...(typeof d.note === "string" && d.note ? { note: d.note.slice(0, 200) } : {}),
       }));
       if (!confirm(`Restaurer ${clean.length} fiche(s) ? Les fiches actuelles de ce téléphone seront remplacées.`)) return;
 
@@ -366,7 +553,10 @@
       persist();
       if (data.settings && typeof data.settings === "object") {
         const st = data.settings;
-        settings = { name: String(st.name || ""), phone: String(st.phone || ""), address: String(st.address || "") };
+        settings = {
+          name: String(st.name || ""), phone: String(st.phone || ""), address: String(st.address || ""),
+          ...(Array.isArray(st.catalog) ? { catalog: sanitizeCatalog(st.catalog) } : {}),
+        };
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       }
       if (/^DKX-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(data.deviceId || "")) localStorage.setItem(DEVICE_KEY, data.deviceId);
@@ -422,6 +612,8 @@
     showView("new");
     history.pushState({ v: "new" }, "");
     refreshTicket();
+    refreshClientList();
+    renderCart();
     syncPickupChips();
     calculateBalance();
   }
@@ -476,6 +668,11 @@
 
   function resetForm() {
     el.form.reset();
+    cart = [];
+    totalManual = false;
+    el.customRow.classList.add("hidden");
+    clearDraft();
+    renderCart();
     el.balance.textContent = fmtMoney(0);
     el.advance.classList.remove("border-red-600");
     setDefaultPickupDate();
@@ -496,15 +693,19 @@
     }
 
     const name = el.name.value.trim();
-    const items = el.items.value.trim();
+    const note = el.items.value.trim();
+    const lines = cart.map((l) => ({ ...l }));
+    const items = composeItems(lines, note);
     const total = amount(el.total);
     const advance = amount(el.advance);
     const pickupDate = el.pickup.value;
     const phone = normalizePhone(el.phone.value);
 
     if (!name || !items || total <= 0) {
-      showToast("Veuillez remplir le nom, les articles et le montant.", "error");
-      (!name ? el.name : !items ? el.items : el.total).focus();
+      showToast("Indiquez le nom, choisissez les articles et vérifiez le total.", "error");
+      if (!name) el.name.focus();
+      else if (!items) el.catalogGrid.scrollIntoView({ behavior: "smooth", block: "center" });
+      else el.total.focus();
       return;
     }
     if (!phone) {
@@ -524,6 +725,8 @@
       name,
       phone,
       items,
+      ...(lines.length ? { lines } : {}),
+      ...(note ? { note } : {}),
       total,
       advance,
       balance: total - advance,
@@ -552,6 +755,15 @@
   }
 
   // WhatsApp
+  function receiptItems(dep) {
+    if (!Array.isArray(dep.lines) || !dep.lines.length) return [`Articles : ${dep.items}`];
+    return [
+      `Articles :`,
+      ...dep.lines.map((l) => `• ${l.qty} × ${l.name} : ${fmtMoney(l.price * l.qty)}`),
+      ...(dep.note ? [`Remarque : ${dep.note}`] : []),
+    ];
+  }
+
   function sendWhatsAppReceipt(dep) {
     const shop = settings.name || APP_NAME;
     const lines = [
@@ -559,7 +771,7 @@
       `Reçu de dépôt ${dep.ticket}`,
       ``,
       `Client : ${dep.name}`,
-      `Articles : ${dep.items}`,
+      ...receiptItems(dep),
       ``,
       `Total : ${fmtMoney(dep.total)}`,
       `Avance : ${fmtMoney(dep.advance)}`,
@@ -815,6 +1027,12 @@
     "go-home": () => { if (currentView !== "home") goBack(); else window.scrollTo({ top: 0, behavior: "smooth" }); },
     "filter": (f) => { el.search.value = ""; currentFilter = f; renderDeposits(); },
     "pickup-in": setPickupIn,
+    "add": (i) => { const c = getCatalog()[Number(i)]; if (c) { addToCart(c.name, c.price); haptic(); } },
+    "sub": (i) => { const c = getCatalog()[Number(i)]; if (c) removeFromCart(c.name, c.price); },
+    "drop": (i) => { cart.splice(Number(i), 1); cartChanged(); },
+    "clear-cart": () => { cart = []; totalManual = false; cartChanged(); },
+    "toggle-custom": () => { el.customRow.classList.toggle("hidden"); if (!el.customRow.classList.contains("hidden")) el.customName.focus(); },
+    "add-custom": addCustomItem,
   };
 
   document.addEventListener("click", (e) => {
@@ -830,8 +1048,15 @@
   el.form.addEventListener("submit", handleSubmit);
   el.settingsForm.addEventListener("submit", saveSettings);
   el.importFile.addEventListener("change", () => importData(el.importFile.files[0]));
-  el.total.addEventListener("input", calculateBalance);
+  el.total.addEventListener("input", () => {
+    totalManual = el.total.value !== "";
+    if (!totalManual) el.total.value = cart.length ? String(cartTotal()) : "";
+    calculateBalance();
+    saveDraft();
+  });
   el.advance.addEventListener("input", calculateBalance);
+  el.form.addEventListener("input", saveDraft);
+  el.name.addEventListener("input", onNameInput);
   el.search.addEventListener("input", renderDeposits);
   el.pickup.addEventListener("input", syncPickupChips);
 
@@ -853,5 +1078,8 @@
   if (!settings.name) setTimeout(openSettings, 400);
   refreshTicket();
   setDefaultPickupDate();
+  restoreDraft();
+  renderCart();
+  calculateBalance();
   registerServiceWorker();
 })();

@@ -14,6 +14,14 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 - Les clés sont créées avec le générateur **privé** (fichier HTML contenant la clé privée),
   qui ne doit **jamais** être ajouté à ce dépôt (protégé par `.gitignore`).
 
+## Saisie et tarifs
+
+- **Réglages → Mes tarifs** : un article par ligne, au format `Chemise : 500`. Les prix d'exemple fournis au départ sont à adapter.
+- Sur l'écran *Nouveau dépôt*, on touche + / − sur chaque article ; le total se calcule seul et reste modifiable (vider le champ remet le calcul automatique).
+- Le reçu WhatsApp détaille chaque ligne. Les anciennes fiches (texte libre) restent lisibles et se renvoient comme avant.
+- Un brouillon est gardé 12 heures si la saisie est interrompue.
+- Une fiche passe de *À traiter* à *Prêt* (client prévenu), puis *Remis* une fois le linge récupéré.
+
 ## Fichiers
 
 | Fichier | Rôle |
