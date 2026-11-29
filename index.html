@@ -19,57 +19,124 @@
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="min-h-screen bg-stone-100 font-sans text-stone-900 antialiased pb-16">
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
 
   <!-- Installation -->
-  <div id="pwaBanner" class="hidden flex items-center justify-between gap-3 bg-blue-900 px-4 py-2 text-sm text-white">
+  <div id="pwaBanner" class="hidden flex items-center justify-between gap-3 bg-blue-950 px-4 py-2.5 text-sm text-white">
     <span>Installer l'application sur ce téléphone</span>
-    <button type="button" data-action="install" class="rounded bg-white px-3 py-1 text-sm font-medium text-blue-900">Installer</button>
+    <button type="button" data-action="install" class="min-h-[36px] rounded-lg bg-white px-3 text-sm font-semibold text-blue-900">Installer</button>
   </div>
 
-  <!-- Toast -->
-  <div id="toastNotification" role="status" aria-live="polite" class="pointer-events-none fixed bottom-4 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 translate-y-4 rounded-md bg-stone-900 px-4 py-3 text-sm text-white opacity-0 shadow-lg transition-all duration-200">
+  <!-- Message rapide -->
+  <div id="toastNotification" role="status" aria-live="polite" class="pointer-events-none fixed bottom-28 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 translate-y-4 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white opacity-0 shadow-lg transition-all duration-200">
     <span id="toastMessage"></span>
   </div>
 
-  <!-- En-tête -->
-  <header class="border-b border-stone-200 bg-white">
-    <div class="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-3">
-      <div class="flex min-w-0 items-center gap-3">
-        <img src="icon.svg" alt="" class="h-9 w-9 rounded-md">
-        <div class="min-w-0">
-          <h1 class="text-[15px] font-semibold leading-tight">Dekrou Pressing</h1>
-          <p id="headerPressingName" class="truncate text-[13px] text-stone-500">Gestion des dépôts</p>
+  <!-- ===================== ACCUEIL ===================== -->
+  <div id="viewHome">
+
+    <header class="rounded-b-[28px] bg-blue-900 px-4 pb-16 pt-[max(1.25rem,env(safe-area-inset-top))] text-white">
+      <div class="mx-auto flex max-w-xl items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <img src="icon.svg" alt="" class="h-11 w-11 shrink-0 rounded-xl">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Dekrou Pressing</p>
+            <h1 id="headerPressingName" class="truncate text-lg font-bold leading-tight">Gestion des dépôts</h1>
+          </div>
+        </div>
+        <button type="button" id="licenceBadge" data-action="open-licence" class="shrink-0 rounded-full bg-white/15 px-3.5 py-2 text-[12px] font-bold">Essai</button>
+      </div>
+    </header>
+
+    <main class="mx-auto -mt-11 max-w-xl space-y-4 px-4 pb-36">
+
+      <!-- Résumé -->
+      <section id="statsBar" class="grid grid-cols-3 gap-2.5" aria-label="Résumé">
+        <div class="card px-2 py-3 text-center">
+          <strong id="statTodo" class="block text-2xl font-bold tabular-nums text-amber-700">0</strong>
+          <span class="block text-[12px] leading-tight text-slate-500">À traiter</span>
+        </div>
+        <div class="card px-2 py-3 text-center">
+          <strong id="statReady" class="block text-2xl font-bold tabular-nums text-blue-800">0</strong>
+          <span class="block text-[12px] leading-tight text-slate-500">Prêts à retirer</span>
+        </div>
+        <div class="card px-2 py-3 text-center">
+          <strong id="statBalance" class="block text-2xl font-bold tabular-nums text-slate-900">0</strong>
+          <span class="block text-[12px] leading-tight text-slate-500">FCFA à encaisser</span>
+        </div>
+      </section>
+
+      <!-- Rappel de sauvegarde -->
+      <div id="backupBanner" class="hidden flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+        <span id="backupText" class="text-[13px] font-medium text-amber-900">Pensez à sauvegarder vos fiches.</span>
+        <button type="button" data-action="export" class="btn btn-sm shrink-0 bg-amber-600 text-white hover:bg-amber-700">Sauvegarder</button>
+      </div>
+
+      <!-- Version d'essai -->
+      <button type="button" id="trialBanner" data-action="open-licence" class="hidden w-full rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-left text-[13px] text-blue-900">
+        <span id="trialText" class="font-medium">Version d'essai</span> · <span class="font-bold underline">Passer en PRO</span>
+      </button>
+
+      <!-- Recherche et filtres -->
+      <div class="space-y-3">
+        <div class="relative">
+          <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label for="searchInput" class="sr-only">Rechercher</label>
+          <input type="search" id="searchInput" class="field pl-11" placeholder="Rechercher un dépôt" autocomplete="off">
+        </div>
+        <div id="filterBar" class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Filtrer les dépôts">
+          <button type="button" data-action="filter" data-id="active" class="chip-filter chip-filter-on">En cours</button>
+          <button type="button" data-action="filter" data-id="ready" class="chip-filter">Prêts</button>
+          <button type="button" data-action="filter" data-id="late" class="chip-filter">En retard</button>
+          <button type="button" data-action="filter" data-id="unpaid" class="chip-filter">À encaisser</button>
+          <button type="button" data-action="filter" data-id="picked" class="chip-filter">Remis</button>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" data-action="open-feedback" class="btn-secondary btn-sm">Avis</button>
-        <button type="button" data-action="open-settings" class="btn-secondary btn-sm">Réglages</button>
+
+      <!-- Liste -->
+      <section aria-label="Dépôts">
+        <div id="depositsContainer" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <!-- Navigation du bas -->
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" aria-label="Navigation">
+      <div class="mx-auto grid max-w-xl grid-cols-3 items-end px-4">
+        <button type="button" data-action="go-home" class="nav-item nav-item-on" aria-current="page">
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 10h6M9 14h6"/></svg>
+          Dépôts
+        </button>
+        <button type="button" data-action="new" class="flex flex-col items-center gap-1 pb-2 text-[12px] font-semibold text-blue-800" aria-label="Nouveau dépôt">
+          <span class="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-blue-800 text-white shadow-lg ring-4 ring-slate-50">
+            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          Nouveau
+        </button>
+        <button type="button" data-action="open-settings" class="nav-item">
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>
+          Réglages
+        </button>
       </div>
-    </div>
-  </header>
+    </nav>
+  </div>
 
-  <main class="mx-auto max-w-xl space-y-4 px-4 pt-4">
+  <!-- ===================== NOUVEAU DÉPÔT ===================== -->
+  <div id="viewNew" class="hidden min-h-screen">
 
-    <!-- Rappel de sauvegarde -->
-    <div id="backupBanner" class="hidden flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-3 py-2">
-      <span id="backupText" class="text-[13px] text-red-800">Pensez à sauvegarder vos fiches.</span>
-      <button type="button" data-action="export" class="btn btn-sm shrink-0 bg-red-700 text-white hover:bg-red-800">Sauvegarder</button>
-    </div>
-
-    <!-- Version d'essai -->
-    <button type="button" id="trialBanner" data-action="open-licence" class="hidden w-full rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-left text-[13px] text-amber-900">
-      <span id="trialText">Version d'essai</span> · <span class="font-medium underline">Passer en PRO</span>
-    </button>
-
-    <!-- Nouveau dépôt -->
-    <form id="depositForm" novalidate class="card space-y-4 p-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold">Nouveau dépôt</h2>
-        <span id="ticketNumberDisplay" class="font-mono text-sm text-stone-500">—</span>
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div class="mx-auto flex max-w-xl items-center gap-2 px-3 py-2.5">
+        <button type="button" data-action="back" aria-label="Retour" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <h2 class="min-w-0 flex-1 truncate text-lg font-bold">Nouveau dépôt</h2>
+        <span id="ticketNumberDisplay" class="rounded-full bg-slate-100 px-3 py-1 font-mono text-[13px] font-semibold text-slate-600">—</span>
       </div>
+    </header>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <form id="depositForm" novalidate class="mx-auto max-w-xl space-y-4 px-4 pb-44 pt-4">
+
+      <section class="card space-y-3 p-4">
+        <h3 class="text-[15px] font-bold">Client</h3>
         <div>
           <label for="clientName" class="label">Nom du client</label>
           <input type="text" id="clientName" class="field" placeholder="M. Kouassi" autocomplete="off" maxlength="80">
@@ -77,66 +144,62 @@
         <div>
           <label for="clientPhone" class="label">WhatsApp du client</label>
           <div class="flex">
-            <span class="inline-flex items-center rounded-l-md border border-r-0 border-stone-300 bg-stone-50 px-3 text-[15px] text-stone-500">+225</span>
+            <span class="inline-flex min-h-[48px] items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 px-3.5 text-base font-medium text-slate-600">+225</span>
             <input type="tel" id="clientPhone" class="field rounded-l-none" inputmode="numeric" autocomplete="off" placeholder="07 00 00 00 00" maxlength="20">
           </div>
         </div>
-      </div>
+      </section>
 
-      <div>
-        <label for="itemsDescription" class="label">Articles</label>
-        <textarea id="itemsDescription" rows="2" class="field" placeholder="3 chemises, 2 pantalons" maxlength="500"></textarea>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
+      <section class="card space-y-3 p-4">
+        <h3 class="text-[15px] font-bold">Articles</h3>
         <div>
-          <label for="totalAmount" class="label">Montant total (FCFA)</label>
-          <input type="number" id="totalAmount" class="field tabular-nums" placeholder="0" min="0" step="1" inputmode="numeric">
+          <label for="itemsDescription" class="label">Liste des articles</label>
+          <textarea id="itemsDescription" rows="2" class="field" placeholder="3 chemises, 2 pantalons" maxlength="500"></textarea>
+        </div>
+      </section>
+
+      <section class="card space-y-3 p-4">
+        <h3 class="text-[15px] font-bold">Paiement</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="totalAmount" class="label">Montant total (FCFA)</label>
+            <input type="number" id="totalAmount" class="field tabular-nums" placeholder="0" min="0" step="1" inputmode="numeric">
+          </div>
+          <div>
+            <label for="advanceAmount" class="label">Avance (FCFA)</label>
+            <input type="number" id="advanceAmount" class="field tabular-nums" placeholder="0" min="0" step="1" inputmode="numeric">
+          </div>
+        </div>
+      </section>
+
+      <section class="card space-y-3 p-4">
+        <h3 class="text-[15px] font-bold">Retrait prévu</h3>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-action="pickup-in" data-id="1" class="chip-filter justify-center px-0">Demain</button>
+          <button type="button" data-action="pickup-in" data-id="2" class="chip-filter justify-center px-0">+2 jours</button>
+          <button type="button" data-action="pickup-in" data-id="3" class="chip-filter justify-center px-0">+3 jours</button>
+          <button type="button" data-action="pickup-in" data-id="7" class="chip-filter justify-center px-0">+7 jours</button>
         </div>
         <div>
-          <label for="advanceAmount" class="label">Avance (FCFA)</label>
-          <input type="number" id="advanceAmount" class="field tabular-nums" placeholder="0" min="0" step="1" inputmode="numeric">
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <span class="label">Reste à payer</span>
-          <span id="balanceDisplay" class="block py-2 text-[15px] font-semibold tabular-nums">0 FCFA</span>
-        </div>
-        <div>
-          <label for="pickupDate" class="label">Retrait prévu</label>
+          <label for="pickupDate" class="label">Date choisie</label>
           <input type="date" id="pickupDate" class="field">
         </div>
-      </div>
-
-      <button type="submit" class="btn-whatsapp w-full py-2.5 text-[15px]">Enregistrer et envoyer le reçu</button>
+      </section>
     </form>
 
-    <!-- Dépôts en cours -->
-    <section class="space-y-3">
-      <div class="flex items-baseline justify-between">
-        <h3 class="text-base font-semibold">Dépôts en cours</h3>
-        <span id="depositCount" class="text-[13px] text-stone-500">0 fiche</span>
-      </div>
-
-      <div id="statsBar" class="hidden grid grid-cols-2 gap-3">
-        <div class="card px-3 py-2">
-          <span class="block text-[13px] text-stone-500">Reste à encaisser</span>
-          <strong id="statBalance" class="text-base font-semibold tabular-nums">0 FCFA</strong>
+    <!-- Barre fixe : reste à payer + enregistrement -->
+    <div class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <div class="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
+        <div class="min-w-0 shrink-0">
+          <span class="block text-[12px] font-medium text-slate-500">Reste à payer</span>
+          <span id="balanceDisplay" class="block text-lg font-bold tabular-nums">0 FCFA</span>
         </div>
-        <div class="card px-3 py-2">
-          <span class="block text-[13px] text-stone-500">Retraits en retard</span>
-          <strong id="statLate" class="text-base font-semibold tabular-nums">0</strong>
-        </div>
+        <button type="submit" form="depositForm" class="btn-whatsapp min-h-[52px] flex-1 text-[15px]">Enregistrer et envoyer</button>
       </div>
+    </div>
+  </div>
 
-      <label for="searchInput" class="sr-only">Rechercher</label>
-      <input type="search" id="searchInput" class="field hidden" placeholder="Rechercher : nom, ticket, téléphone, article" autocomplete="off">
-
-      <div id="depositsContainer" class="space-y-3"></div>
-    </section>
-  </main>
+  <!-- ===================== FENÊTRES ===================== -->
 
   <!-- Réglages -->
   <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" class="modal hidden">
@@ -144,9 +207,9 @@
       <button type="button" data-action="close-modal" aria-label="Fermer" class="modal-close">
         <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
-      <div>
-        <h3 id="settingsTitle" class="text-lg font-semibold">Mon pressing</h3>
-        <p class="text-[13px] text-stone-500">Ces informations figurent sur les reçus envoyés à vos clients.</p>
+      <div class="pr-10">
+        <h3 id="settingsTitle" class="text-xl font-bold">Mon pressing</h3>
+        <p class="text-[13px] text-slate-500">Ces informations figurent sur les reçus envoyés à vos clients.</p>
       </div>
 
       <form id="settingsForm" novalidate class="space-y-3">
@@ -165,9 +228,9 @@
         <button type="submit" class="btn-primary w-full">Enregistrer</button>
       </form>
 
-      <div class="space-y-2 border-t border-stone-200 pt-4">
-        <h4 class="text-sm font-semibold">Sauvegarde</h4>
-        <p class="text-[13px] text-stone-500">Les fiches sont enregistrées sur ce téléphone uniquement. Envoyez régulièrement une copie dans WhatsApp, Google Drive ou Gmail.</p>
+      <div class="space-y-2 border-t border-slate-200 pt-4">
+        <h4 class="text-sm font-bold">Sauvegarde</h4>
+        <p class="text-[13px] text-slate-500">Les fiches sont enregistrées sur ce téléphone uniquement. Envoyez régulièrement une copie dans WhatsApp, Google Drive ou Gmail.</p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" data-action="export" class="btn-secondary">Sauvegarder</button>
           <button type="button" data-action="import" class="btn-secondary">Restaurer</button>
@@ -175,10 +238,14 @@
         <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt" class="hidden">
       </div>
 
-      <div class="border-t border-stone-200 pt-4">
-        <button type="button" data-action="open-licence" class="flex w-full items-center justify-between text-sm">
-          <span class="font-semibold">Licence</span>
-          <span id="settingsLicenceStatus" class="text-stone-500">Essai</span>
+      <div class="space-y-1 border-t border-slate-200 pt-2">
+        <button type="button" data-action="open-licence" class="flex min-h-[48px] w-full items-center justify-between text-sm">
+          <span class="font-bold">Licence</span>
+          <span id="settingsLicenceStatus" class="text-slate-500">Essai</span>
+        </button>
+        <button type="button" data-action="open-feedback" class="flex min-h-[48px] w-full items-center justify-between border-t border-slate-100 text-sm">
+          <span class="font-bold">Donner mon avis</span>
+          <span class="text-slate-500">WhatsApp</span>
         </button>
       </div>
     </div>
@@ -190,14 +257,14 @@
       <button type="button" data-action="close-modal" aria-label="Fermer" class="modal-close">
         <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
-      <div>
-        <h3 id="licenceTitle" class="text-lg font-semibold">Licence PRO</h3>
-        <p id="licenceStatus" class="text-[13px] text-stone-500"></p>
+      <div class="pr-10">
+        <h3 id="licenceTitle" class="text-xl font-bold">Licence PRO</h3>
+        <p id="licenceStatus" class="text-[13px] text-slate-500"></p>
       </div>
 
-      <div class="rounded-md bg-stone-100 px-3 py-2">
-        <span class="block text-[12px] text-stone-500">Identifiant de cet appareil</span>
-        <span id="deviceIdDisplay" class="select-all font-mono text-lg font-semibold">—</span>
+      <div class="rounded-xl bg-slate-100 px-4 py-3">
+        <span class="block text-[12px] text-slate-500">Identifiant de cet appareil</span>
+        <span id="deviceIdDisplay" class="select-all font-mono text-lg font-bold">—</span>
       </div>
 
       <div id="licenceForm" class="space-y-3">
@@ -217,9 +284,9 @@
       <button type="button" data-action="close-modal" aria-label="Fermer" class="modal-close">
         <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
-      <div>
-        <h3 id="feedbackTitle" class="text-lg font-semibold">Votre avis</h3>
-        <p class="text-[13px] text-stone-500">Qu'est-ce qui vous serait utile au quotidien ? Qu'est-ce qui vous gêne ? Vos remarques servent à améliorer l'application.</p>
+      <div class="pr-10">
+        <h3 id="feedbackTitle" class="text-xl font-bold">Votre avis</h3>
+        <p class="text-[13px] text-slate-500">Qu'est-ce qui vous serait utile au quotidien ? Qu'est-ce qui vous gêne ? Vos remarques servent à améliorer l'application.</p>
       </div>
       <button type="button" data-action="send-feedback" class="btn-whatsapp w-full">Donner mon avis par WhatsApp</button>
       <button type="button" data-action="close-modal" class="btn-secondary w-full">Plus tard</button>

@@ -34,11 +34,14 @@
     balance: $("balanceDisplay"),
     ticket: $("ticketNumberDisplay"),
     list: $("depositsContainer"),
-    count: $("depositCount"),
     search: $("searchInput"),
-    stats: $("statsBar"),
+    filterBar: $("filterBar"),
+    viewHome: $("viewHome"),
+    viewNew: $("viewNew"),
+    statTodo: $("statTodo"),
+    statReady: $("statReady"),
     statBalance: $("statBalance"),
-    statLate: $("statLate"),
+    licenceBadge: $("licenceBadge"),
     modal: $("feedbackModal"),
     settingsModal: $("settingsModal"),
     settingsForm: $("settingsForm"),
@@ -71,6 +74,8 @@
   let toastTimer = null;
   let settings = {};
   let isPro = false;
+  let currentView = "home";
+  let currentFilter = "active";
 
   // Utilitaires
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => (
@@ -106,7 +111,7 @@
   function showToast(message, kind = "info") {
     el.toastMsg.textContent = message;
     el.toast.classList.toggle("bg-red-700", kind === "error");
-    el.toast.classList.toggle("bg-stone-900", kind !== "error");
+    el.toast.classList.toggle("bg-slate-900", kind !== "error");
     el.toast.classList.remove("opacity-0", "pointer-events-none", "translate-y-4");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
@@ -208,10 +213,14 @@
 
   function refreshLicenceUI() {
     const left = remainingFree();
-    el.trialBanner.classList.toggle("hidden", isPro);
+    // Bandeau d'essai : seulement quand il reste peu de dépôts gratuits (le badge en haut suffit avant)
+    el.trialBanner.classList.toggle("hidden", isPro || left > 5);
     el.trialText.textContent = left > 0
       ? `Version d'essai : ${left} dépôt${left > 1 ? "s" : ""} gratuit${left > 1 ? "s" : ""} restant${left > 1 ? "s" : ""}`
       : "Essai terminé";
+    el.licenceBadge.textContent = isPro ? "PRO" : left > 0 ? `Essai · ${left}` : "Essai terminé";
+    el.licenceBadge.classList.toggle("bg-emerald-500", isPro);
+    el.licenceBadge.classList.toggle("bg-white/15", !isPro);
     el.settingsLicenceStatus.textContent = isPro ? "PRO active" : `Essai, ${left} dépôt${left > 1 ? "s" : ""} restant${left > 1 ? "s" : ""}`;
     el.licenceStatus.textContent = isPro
       ? "Licence PRO active sur cet appareil : dépôts illimités."
@@ -349,6 +358,7 @@
         items: d.items, total: Math.max(0, d.total), advance: Math.max(0, Number(d.advance) || 0),
         balance: Math.max(0, d.balance), pickupDate: String(d.pickupDate || ""), createdAt: String(d.createdAt || ""),
         ...(/^\d{4}-\d{2}-\d{2}$/.test(d.readyAt || "") ? { readyAt: d.readyAt } : {}),
+        ...(/^\d{4}-\d{2}-\d{2}$/.test(d.pickedAt || "") ? { pickedAt: d.pickedAt } : {}),
       }));
       if (!confirm(`Restaurer ${clean.length} fiche(s) ? Les fiches actuelles de ce téléphone seront remplacées.`)) return;
 
@@ -398,12 +408,63 @@
     localStorage.setItem(COUNTER_KEY, currentTicket.replace(/\D/g, ""));
   }
 
+  // Navigation entre l'accueil et la saisie
+  function showView(name) {
+    currentView = name;
+    el.viewHome.classList.toggle("hidden", name !== "home");
+    el.viewNew.classList.toggle("hidden", name !== "new");
+    window.scrollTo(0, 0);
+  }
+
+  function openNew() {
+    if (currentView === "new") return;
+    closeModals();
+    showView("new");
+    history.pushState({ v: "new" }, "");
+    refreshTicket();
+    syncPickupChips();
+    calculateBalance();
+  }
+
+  function showHome() {
+    showView("home");
+    renderDeposits();
+  }
+
+  // Retour : ferme la saisie (bouton de l'application ou bouton retour du téléphone)
+  function goBack() {
+    showHome();
+    if (history.state && history.state.v === "new") history.back();
+  }
+
+  window.addEventListener("popstate", () => {
+    if (currentView === "new") showHome();
+  });
+
   // Formulaire
   function setDefaultPickupDate() {
     const d = new Date();
     d.setDate(d.getDate() + 2);
     el.pickup.value = toISODate(d);
     el.pickup.min = toISODate(new Date());
+    syncPickupChips();
+  }
+
+  // Raccourcis de date : Demain, +2, +3, +7 jours
+  function setPickupIn(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + Number(days));
+    el.pickup.value = toISODate(d);
+    syncPickupChips();
+  }
+
+  function syncPickupChips() {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const picked = el.pickup.value ? new Date(el.pickup.value + "T00:00:00") : null;
+    const diff = picked ? Math.round((picked - start) / 86400000) : -1;
+    document.querySelectorAll('[data-action="pickup-in"]').forEach((b) => {
+      b.classList.toggle("chip-filter-on", Number(b.dataset.id) === diff);
+    });
   }
 
   function calculateBalance() {
@@ -419,7 +480,6 @@
     el.advance.classList.remove("border-red-600");
     setDefaultPickupDate();
     refreshTicket();
-    el.name.focus();
   }
 
   function handleSubmit(e) {
@@ -481,8 +541,8 @@
     refreshLicenceUI();
 
     sendWhatsAppReceipt(deposit);
-    renderDeposits();
     resetForm();
+    goBack();
     showToast("Dépôt enregistré.");
 
     if (deposits.length >= FEEDBACK_AFTER && !localStorage.getItem(FEEDBACK_KEY)) {
@@ -549,62 +609,117 @@
   }
 
   // Liste
+  const stateOf = (d) => (d.pickedAt ? "picked" : d.readyAt ? "ready" : "todo");
+  const isLate = (d, today) => !d.pickedAt && !!d.pickupDate && d.pickupDate < today;
+
+  const initialsOf = (name) =>
+    String(name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join("").toUpperCase() || "?";
+
   function depositCard(dep, today) {
+    const st = stateOf(dep);
     const paid = dep.balance === 0;
-    const late = dep.pickupDate && dep.pickupDate < today;
+    const late = isLate(dep, today);
     const id = escapeHtml(dep.id);
-    const tags = [
-      dep.readyAt ? `<span class="rounded bg-blue-50 px-1.5 py-0.5 text-[12px] font-medium text-blue-800">Prêt le ${fmtDate(dep.readyAt).slice(0, 5)}</span>` : "",
-      late ? `<span class="rounded bg-red-50 px-1.5 py-0.5 text-[12px] font-medium text-red-700">En retard</span>` : "",
+
+    const statePill =
+      st === "picked" ? `<span class="pill-picked">Remis le ${fmtDate(dep.pickedAt).slice(0, 5)}</span>`
+      : st === "ready" ? `<span class="pill-ready">Prêt le ${fmtDate(dep.readyAt).slice(0, 5)}</span>`
+      : `<span class="pill-todo">À traiter</span>`;
+    const latePill = late ? `<span class="pill-late">En retard</span>` : "";
+
+    const btn = (action, label, cls) => `<button type="button" data-action="${action}" data-id="${id}" class="${cls}">${label}</button>`;
+
+    let primary = "";
+    if (st === "todo") primary = btn("ready", "Linge prêt : prévenir le client", "btn-whatsapp w-full");
+    else if (st === "ready") primary = paid
+      ? btn("pickup", "Remis au client", "btn-primary w-full")
+      : btn("settle", `Encaisser ${fmtMoney(dep.balance)}`, "btn-primary w-full");
+
+    const secondary = [
+      st === "ready" ? btn("ready", "Relancer", "btn-secondary btn-sm") : "",
+      !paid && st !== "ready" ? btn("settle", "Encaisser", "btn-secondary btn-sm") : "",
+      st === "ready" && !paid ? btn("pickup", "Remis", "btn-secondary btn-sm") : "",
+      btn("resend", "Reçu", "btn-secondary btn-sm"),
+      btn("delete", "Supprimer", "btn-danger btn-sm ml-auto"),
     ].join("");
+
     return `
       <article class="card p-4">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-mono text-[13px] text-stone-500">${escapeHtml(dep.ticket)}</span>${tags}
-            </div>
-            <h4 class="break-words text-[15px] font-semibold">${escapeHtml(dep.name)}</h4>
-            ${dep.phone ? `<span class="text-[13px] tabular-nums text-stone-500">${escapeHtml(prettyPhone(dep.phone))}</span>` : ""}
+        <div class="flex items-start gap-3">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[15px] font-bold text-blue-800" aria-hidden="true">${escapeHtml(initialsOf(dep.name))}</span>
+          <div class="min-w-0 flex-1">
+            <h4 class="break-words text-base font-bold leading-snug">${escapeHtml(dep.name)}</h4>
+            <p class="font-mono text-[12px] text-slate-500">${escapeHtml(dep.ticket)}</p>
+            ${dep.phone ? `<p class="text-[13px] tabular-nums text-slate-500">${escapeHtml(prettyPhone(dep.phone))}</p>` : ""}
           </div>
           <div class="shrink-0 text-right">
-            <span class="block text-[12px] text-stone-500">${paid ? "Payé" : "Reste"}</span>
-            <span class="text-[15px] font-semibold tabular-nums ${paid ? "text-green-700" : "text-stone-900"}">${paid ? fmtMoney(dep.total) : fmtMoney(dep.balance)}</span>
+            <span class="block text-[12px] text-slate-500">${paid ? "Payé" : "Reste"}</span>
+            <span class="text-base font-bold tabular-nums ${paid ? "text-emerald-700" : "text-slate-900"}">${paid ? fmtMoney(dep.total) : fmtMoney(dep.balance)}</span>
           </div>
         </div>
 
-        <p class="mt-2 whitespace-pre-line break-words text-sm text-stone-700">${escapeHtml(dep.items)}</p>
-        <p class="mt-1 text-[13px] ${late ? "text-red-700" : "text-stone-500"}">Retrait prévu le ${fmtDate(dep.pickupDate)}</p>
+        <p class="mt-3 line-clamp-2 whitespace-pre-line break-words text-[14px] text-slate-700">${escapeHtml(dep.items)}</p>
 
-        <div class="mt-3 flex flex-wrap gap-2 border-t border-stone-100 pt-3">
-          <button type="button" data-action="ready" data-id="${id}" class="${dep.readyAt ? "btn-secondary" : "btn-primary"} btn-sm">${dep.readyAt ? "Relancer" : "Linge prêt"}</button>
-          ${paid ? "" : `<button type="button" data-action="settle" data-id="${id}" class="btn-secondary btn-sm">Encaisser</button>`}
-          <button type="button" data-action="resend" data-id="${id}" class="btn-secondary btn-sm">Reçu</button>
-          <button type="button" data-action="delete" data-id="${id}" class="btn-danger btn-sm ml-auto">Supprimer</button>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          ${statePill}${latePill}
+          <span class="text-[13px] ${late ? "font-medium text-red-700" : "text-slate-500"}">Retrait ${fmtDate(dep.pickupDate)}</span>
         </div>
+
+        ${primary ? `<div class="mt-3">${primary}</div>` : ""}
+        <div class="mt-2 flex flex-wrap items-center gap-2">${secondary}</div>
       </article>`;
   }
+
+  function matchesFilter(d, filter, today) {
+    switch (filter) {
+      case "ready": return stateOf(d) === "ready";
+      case "late": return isLate(d, today);
+      case "unpaid": return d.balance > 0;
+      case "picked": return stateOf(d) === "picked";
+      default: return stateOf(d) !== "picked";
+    }
+  }
+
+  const EMPTY_TEXT = {
+    active: "Aucun dépôt en cours.",
+    ready: "Aucun linge prêt en attente de retrait.",
+    late: "Aucun retrait en retard.",
+    unpaid: "Rien à encaisser.",
+    picked: "Aucun dépôt remis pour l'instant.",
+  };
 
   function renderDeposits() {
     const today = toISODate(new Date());
     const q = el.search.value.trim().toLowerCase();
     const qDigits = digitsOnly(q);
 
-    const visible = !q ? deposits : deposits.filter((d) =>
-      `${d.ticket} ${d.name} ${d.items}`.toLowerCase().includes(q) ||
-      (qDigits.length >= 2 && String(d.phone || "").includes(qDigits))
-    );
+    // Une recherche porte sur tous les dépôts, quel que soit le filtre
+    const visible = q
+      ? deposits.filter((d) =>
+          `${d.ticket} ${d.name} ${d.items}`.toLowerCase().includes(q) ||
+          (qDigits.length >= 2 && String(d.phone || "").includes(qDigits)))
+      : deposits.filter((d) => matchesFilter(d, currentFilter, today));
 
-    const n = deposits.length;
-    el.count.textContent = `${n} fiche${n > 1 ? "s" : ""}`;
-    el.search.classList.toggle("hidden", n < 4);
-    el.stats.classList.toggle("hidden", n === 0);
-    el.statBalance.textContent = fmtMoney(deposits.reduce((s, d) => s + (d.balance || 0), 0));
-    el.statLate.textContent = deposits.filter((d) => d.pickupDate && d.pickupDate < today).length;
+    el.statTodo.textContent = deposits.filter((d) => stateOf(d) === "todo").length;
+    el.statReady.textContent = deposits.filter((d) => stateOf(d) === "ready").length;
+    el.statBalance.textContent = fcfa.format(deposits.reduce((s, d) => s + (d.balance || 0), 0));
 
-    el.list.innerHTML = visible.length
-      ? visible.map((d) => depositCard(d, today)).join("")
-      : `<div class="py-8 text-center text-sm text-stone-500">${n ? "Aucun résultat." : "Aucun dépôt enregistré."}</div>`;
+    el.filterBar.querySelectorAll("[data-id]").forEach((b) => {
+      b.classList.toggle("chip-filter-on", !q && b.dataset.id === currentFilter);
+    });
+
+    if (visible.length) {
+      el.list.innerHTML = visible.map((d) => depositCard(d, today)).join("");
+    } else if (!deposits.length) {
+      el.list.innerHTML = `
+        <div class="card px-6 py-10 text-center">
+          <p class="text-base font-bold">Aucun dépôt pour l'instant</p>
+          <p class="mx-auto mt-1 max-w-xs text-sm text-slate-500">Enregistrez le premier dépôt : le client reçoit son reçu sur WhatsApp.</p>
+          <button type="button" data-action="new" class="btn-primary mt-5">Nouveau dépôt</button>
+        </div>`;
+    } else {
+      el.list.innerHTML = `<div class="py-10 text-center text-sm text-slate-500">${q ? "Aucun résultat." : EMPTY_TEXT[currentFilter]}</div>`;
+    }
   }
 
   function findDeposit(id) {
@@ -619,6 +734,16 @@
     persist();
     renderDeposits();
     showToast("Paiement enregistré.");
+  }
+
+  function markPicked(id) {
+    const dep = findDeposit(id);
+    if (!dep) return;
+    if (dep.balance > 0 && !confirm(`Il reste ${fmtMoney(dep.balance)} à payer. Marquer comme remis quand même ?`)) return;
+    dep.pickedAt = toISODate(new Date());
+    persist();
+    renderDeposits();
+    showToast("Dépôt remis au client.");
   }
 
   function deleteDeposit(id) {
@@ -683,7 +808,13 @@
     "resend": (id) => { const d = findDeposit(id); if (d) sendWhatsAppReceipt(d); },
     "settle": settleDeposit,
     "ready": sendReadyMessage,
+    "pickup": markPicked,
     "delete": deleteDeposit,
+    "new": openNew,
+    "back": goBack,
+    "go-home": () => { if (currentView !== "home") goBack(); else window.scrollTo({ top: 0, behavior: "smooth" }); },
+    "filter": (f) => { el.search.value = ""; currentFilter = f; renderDeposits(); },
+    "pickup-in": setPickupIn,
   };
 
   document.addEventListener("click", (e) => {
@@ -702,6 +833,7 @@
   el.total.addEventListener("input", calculateBalance);
   el.advance.addEventListener("input", calculateBalance);
   el.search.addEventListener("input", renderDeposits);
+  el.pickup.addEventListener("input", syncPickupChips);
 
   window.addEventListener("storage", (e) => {
     if (e.key === STORAGE_KEY) { loadDeposits(); renderDeposits(); }
