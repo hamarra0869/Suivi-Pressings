@@ -22,6 +22,15 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 - Un brouillon est gardé 12 heures si la saisie est interrompue.
 - Une fiche passe de *À traiter* à *Prêt* (client prévenu), puis *Remis* une fois le linge récupéré.
 
+## Sauvegarde et exports
+
+- Une carte sur l'accueil indique l'état de la sauvegarde : verte (à jour), orange (à faire, dès 17 h s'il y a eu des changements), rouge (aucune sauvegarde ou plus de 7 jours).
+- **Sauvegarder** crée un fichier de restauration (format version 2 avec somme de contrôle). Les anciens fichiers (version 1) restent acceptés.
+- **Restaurer** montre d'abord un aperçu (date, nombre de fiches, fiches qui seraient ajoutées), puis propose *Fusionner* (n'efface rien) ou *Remplacer toutes mes fiches*. L'état précédent est copié avant : **Annuler la dernière restauration** (Réglages) le remet.
+- Un fichier abîmé ou modifié à la main est refusé.
+- **Tableau Excel** exporte les fiches en CSV (séparateur `;`, lisible dans Excel et Google Sheets). **Récap du jour** prépare un message WhatsApp : dépôts reçus, encaissé, linge prêt, retards, reste à encaisser.
+- Les encaissements faits à partir de cette version sont datés (`paidAt`, `settledAmount`) ; ceux d'avant ne figurent pas dans « Encaissé aujourd'hui ».
+
 ## Fichiers
 
 | Fichier | Rôle |

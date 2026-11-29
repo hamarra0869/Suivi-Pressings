@@ -66,10 +66,13 @@
         </div>
       </section>
 
-      <!-- Rappel de sauvegarde -->
-      <div id="backupBanner" class="hidden flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-        <span id="backupText" class="text-[13px] font-medium text-amber-900">Pensez à sauvegarder vos fiches.</span>
-        <button type="button" data-action="export" class="btn btn-sm shrink-0 bg-amber-600 text-white hover:bg-amber-700">Sauvegarder</button>
+      <!-- État de la sauvegarde -->
+      <div id="backupBanner" class="hidden flex items-center justify-between gap-3 rounded-2xl border px-4 py-3">
+        <div class="min-w-0">
+          <p id="backupTitle" class="text-[14px] font-bold">Sauvegarde</p>
+          <p id="backupText" class="text-[12.5px]"></p>
+        </div>
+        <button type="button" id="backupBtn" data-action="export" class="btn btn-sm shrink-0">Sauvegarder</button>
       </div>
 
       <!-- Version d'essai -->
@@ -246,14 +249,20 @@
         <button type="submit" class="btn-primary w-full">Enregistrer</button>
       </form>
 
-      <div class="space-y-2 border-t border-slate-200 pt-4">
-        <h4 class="text-sm font-bold">Sauvegarde</h4>
-        <p class="text-[13px] text-slate-500">Les fiches sont enregistrées sur ce téléphone uniquement. Envoyez régulièrement une copie dans WhatsApp, Google Drive ou Gmail.</p>
+      <div class="space-y-3 border-t border-slate-200 pt-4">
+        <h4 class="text-sm font-bold">Sauvegarde et exports</h4>
+        <p class="text-[13px] text-slate-500">Les fiches sont enregistrées sur ce téléphone uniquement. Envoyez régulièrement la sauvegarde dans WhatsApp, Google Drive ou Gmail.</p>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-action="export" class="btn-secondary">Sauvegarder</button>
+          <button type="button" data-action="export" class="btn-primary">Sauvegarder</button>
           <button type="button" data-action="import" class="btn-secondary">Restaurer</button>
         </div>
         <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt" class="hidden">
+        <button type="button" id="undoRestoreBtn" data-action="undo-restore" class="btn-secondary hidden w-full text-[14px]">Annuler la dernière restauration</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-action="export-csv" class="btn-secondary text-[14px]">Tableau Excel</button>
+          <button type="button" data-action="daily-recap" class="btn-secondary text-[14px]">Récap du jour</button>
+        </div>
+        <p class="text-[12px] text-slate-500">Le tableau s'ouvre dans Excel ou Google Sheets. Le récap du jour (dépôts, encaissements, retards) s'envoie par WhatsApp.</p>
       </div>
 
       <div class="space-y-1 border-t border-slate-200 pt-2">
@@ -266,6 +275,28 @@
           <span class="text-slate-500">WhatsApp</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Restauration -->
+  <div id="restoreModal" role="dialog" aria-modal="true" aria-labelledby="restoreTitle" class="modal hidden">
+    <div class="modal-panel space-y-4">
+      <button type="button" data-action="close-modal" aria-label="Fermer" class="modal-close">
+        <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="pr-10">
+        <h3 id="restoreTitle" class="text-xl font-bold">Restaurer la sauvegarde</h3>
+        <p id="restoreInfo" class="mt-2 whitespace-pre-line text-[14px] text-slate-700"></p>
+      </div>
+      <div class="space-y-1">
+        <button type="button" id="restoreMergeBtn" data-action="restore-merge" class="btn-primary w-full">Fusionner avec mes fiches</button>
+        <p id="restoreMergeHelp" class="text-[12px] text-slate-500">Ajoute les fiches qui manquent, sans toucher à celles de ce téléphone.</p>
+      </div>
+      <div id="restoreReplaceBox" class="space-y-1">
+        <button type="button" data-action="restore-replace" class="btn-danger w-full border border-red-200">Remplacer toutes mes fiches</button>
+        <p class="text-[12px] text-slate-500">Efface les fiches actuelles. Une copie est gardée pour pouvoir annuler.</p>
+      </div>
+      <button type="button" data-action="close-modal" class="btn-secondary w-full">Annuler</button>
     </div>
   </div>
 

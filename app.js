@@ -14,6 +14,8 @@
   const BACKUP_EVERY_CHANGES = 15;
   const FEEDBACK_AFTER = 3;
   const DRAFT_KEY = "dekrou_draft";
+  const SNAP_KEY = "dekrou_snapshots";
+  const EVENING_HOUR = 17;
   const DRAFT_MAX_AGE_MS = 12 * 3600 * 1000;
 
   // Tarifs d'exemple (à régler par chaque pressing dans Réglages)
@@ -78,6 +80,14 @@
     trialText: $("trialText"),
     backupBanner: $("backupBanner"),
     backupText: $("backupText"),
+    backupTitle: $("backupTitle"),
+    backupBtn: $("backupBtn"),
+    restoreModal: $("restoreModal"),
+    restoreInfo: $("restoreInfo"),
+    restoreMergeBtn: $("restoreMergeBtn"),
+    restoreMergeHelp: $("restoreMergeHelp"),
+    restoreReplaceBox: $("restoreReplaceBox"),
+    undoRestoreBtn: $("undoRestoreBtn"),
     banner: $("pwaBanner"),
     toast: $("toastNotification"),
     toastMsg: $("toastMessage"),
@@ -334,6 +344,7 @@
     el.setPhone.value = settings.phone || "";
     el.setAddress.value = settings.address || "";
     el.setCatalog.value = catalogToText(getCatalog());
+    refreshUndoButton();
     openModal(el.settingsModal);
   }
 
@@ -452,7 +463,7 @@
   function buildBackup() {
     return {
       app: "dekrou-pressing",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       deposits,
       settings,
@@ -470,8 +481,16 @@
   }
 
   // Partage natif sur mobile, téléchargement sinon
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
   async function exportData() {
-    const json = JSON.stringify(buildBackup(), null, 2);
+    const backup = buildBackup();
+    // Somme de contrôle : détecte un fichier abîmé ou modifié à la restauration
+    if (window.crypto && crypto.subtle) backup.checksum = await sha256Hex(JSON.stringify(backup.deposits));
+    const json = JSON.stringify(backup, null, 2);
     const base = `sauvegarde-${(settings.name || "pressing").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-${toISODate(new Date())}`;
 
     if (navigator.canShare) {
@@ -507,27 +526,81 @@
     showToast("Sauvegarde téléchargée.");
   }
 
+  const BACKUP_TONES = {
+    green: { box: "border-emerald-200 bg-emerald-50", title: "text-emerald-900", text: "text-emerald-800", btn: "border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50" },
+    amber: { box: "border-amber-200 bg-amber-50", title: "text-amber-900", text: "text-amber-800", btn: "bg-amber-600 text-white hover:bg-amber-700" },
+    red: { box: "border-red-200 bg-red-50", title: "text-red-900", text: "text-red-800", btn: "bg-red-700 text-white hover:bg-red-800" },
+  };
+
+  const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
   function refreshBackupBanner() {
     if (!el.backupBanner) return;
+    const n = deposits.length;
+    el.backupBanner.classList.toggle("hidden", n === 0);
+    if (!n) return;
+
+    const now = new Date();
     const last = localStorage.getItem(BACKUP_DATE_KEY);
+    const lastDate = last ? new Date(last) : null;
     const changes = parseInt(localStorage.getItem(BACKUP_CHANGES_KEY), 10) || 0;
-    const days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
-    const due = deposits.length > 0 && (
-      changes >= BACKUP_EVERY_CHANGES ||
-      (days === null ? changes >= 3 : days >= BACKUP_EVERY_DAYS && changes > 0)
-    );
-    el.backupBanner.classList.toggle("hidden", !due);
-    if (due) {
-      el.backupText.textContent = days === null
-        ? "Aucune sauvegarde : si vous perdez ce téléphone, vous perdez vos fiches."
-        : `Dernière sauvegarde il y a ${days} jour${days > 1 ? "s" : ""} (${changes} modification${changes > 1 ? "s" : ""} depuis).`;
+    const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const days = lastDate && !isNaN(lastDate) ? Math.round((startOf(now) - startOf(lastDate)) / 86400000) : null;
+    const since = changes ? `${plural(changes, "modification", "modifications")} depuis.` : "Tout est à jour.";
+
+    let tone, title, text;
+    if (days === null) {
+      tone = changes >= 3 ? "red" : "amber";
+      title = "Aucune sauvegarde";
+      text = "Si vous perdez ce téléphone, vous perdez vos fiches.";
+    } else if (days >= BACKUP_EVERY_DAYS && changes > 0) {
+      tone = "red";
+      title = `Pas sauvegardé depuis ${days} jours`;
+      text = `${plural(changes, "modification non sauvegardée", "modifications non sauvegardées")}.`;
+    } else if (changes >= BACKUP_EVERY_CHANGES) {
+      tone = "amber";
+      title = "Pensez à sauvegarder";
+      text = `${plural(changes, "modification", "modifications")} depuis la dernière sauvegarde.`;
+    } else if (now.getHours() >= EVENING_HOUR && changes > 0 && days > 0) {
+      tone = "amber";
+      title = "Fin de journée : sauvegardez";
+      text = "Gardez une copie des fiches d'aujourd'hui.";
+    } else {
+      tone = "green";
+      title = days === 0 ? "Sauvegardé aujourd'hui" : days === 1 ? "Sauvegardé hier" : `Sauvegardé il y a ${days} jours`;
+      text = since;
     }
+
+    const t = BACKUP_TONES[tone];
+    el.backupBanner.className = `flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${t.box}`;
+    el.backupTitle.className = `text-[14px] font-bold ${t.title}`;
+    el.backupText.className = `text-[12.5px] ${t.text}`;
+    el.backupBtn.className = `btn btn-sm shrink-0 ${t.btn}`;
+    el.backupTitle.textContent = title;
+    el.backupText.textContent = text;
   }
 
   const isValidDeposit = (d) =>
     d && typeof d === "object" && typeof d.id === "string" && typeof d.name === "string" &&
     typeof d.items === "string" && Number.isFinite(d.total) && Number.isFinite(d.balance);
 
+  const cleanDeposit = (d) => ({
+    id: d.id, ticket: String(d.ticket || ""), name: d.name, phone: String(d.phone || "").replace(/\D/g, ""),
+    items: d.items, total: Math.max(0, d.total), advance: Math.max(0, Number(d.advance) || 0),
+    balance: Math.max(0, d.balance), pickupDate: String(d.pickupDate || ""), createdAt: String(d.createdAt || ""),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(d.readyAt || "") ? { readyAt: d.readyAt } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(d.pickedAt || "") ? { pickedAt: d.pickedAt } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(d.paidAt || "") ? { paidAt: d.paidAt } : {}),
+    ...(Number.isFinite(d.settledAmount) && d.settledAmount > 0 ? { settledAmount: d.settledAmount } : {}),
+    ...(Array.isArray(d.lines) && d.lines.length ? { lines: sanitizeLines(d.lines) } : {}),
+    ...(typeof d.note === "string" && d.note ? { note: d.note.slice(0, 200) } : {}),
+  });
+
+  const fmtDateTime = (d) => d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  let pendingRestore = null;
+
+  // Étape 1 : lire et contrôler le fichier, puis montrer un aperçu avant toute modification
   function importData(file) {
     if (!file) return;
     const reader = new FileReader();
@@ -538,19 +611,83 @@
         showToast("Fichier de sauvegarde invalide.", "error");
         return;
       }
-      const clean = data.deposits.filter(isValidDeposit).map((d) => ({
-        id: d.id, ticket: String(d.ticket || ""), name: d.name, phone: String(d.phone || "").replace(/\D/g, ""),
-        items: d.items, total: Math.max(0, d.total), advance: Math.max(0, Number(d.advance) || 0),
-        balance: Math.max(0, d.balance), pickupDate: String(d.pickupDate || ""), createdAt: String(d.createdAt || ""),
-        ...(/^\d{4}-\d{2}-\d{2}$/.test(d.readyAt || "") ? { readyAt: d.readyAt } : {}),
-        ...(/^\d{4}-\d{2}-\d{2}$/.test(d.pickedAt || "") ? { pickedAt: d.pickedAt } : {}),
-        ...(Array.isArray(d.lines) && d.lines.length ? { lines: sanitizeLines(d.lines) } : {}),
-        ...(typeof d.note === "string" && d.note ? { note: d.note.slice(0, 200) } : {}),
-      }));
-      if (!confirm(`Restaurer ${clean.length} fiche(s) ? Les fiches actuelles de ce téléphone seront remplacées.`)) return;
+      if (data.checksum && window.crypto && crypto.subtle) {
+        const sum = await sha256Hex(JSON.stringify(data.deposits));
+        if (sum !== data.checksum) {
+          showToast("Fichier abîmé ou modifié : restauration refusée.", "error");
+          return;
+        }
+      }
+      const clean = data.deposits.filter(isValidDeposit).map(cleanDeposit);
+      if (!clean.length) {
+        showToast("Aucune fiche dans ce fichier.", "error");
+        return;
+      }
+      pendingRestore = { data, clean };
+      openRestoreModal();
+    };
+    reader.readAsText(file);
+    el.importFile.value = "";
+  }
 
+  function openRestoreModal() {
+    const { data, clean } = pendingRestore;
+    const have = new Set(deposits.map((d) => d.id));
+    const toAdd = clean.filter((d) => !have.has(d.id)).length;
+    const when = data.exportedAt ? new Date(data.exportedAt) : null;
+    const lines = [
+      `Sauvegarde du ${when && !isNaN(when) ? fmtDateTime(when) : "(date inconnue)"}`,
+      `${plural(clean.length, "fiche", "fiches")} dans le fichier`,
+      `${plural(deposits.length, "fiche", "fiches")} sur ce téléphone`,
+    ];
+    if (deposits.length) {
+      lines.push(toAdd ? `${plural(toAdd, "fiche serait ajoutée", "fiches seraient ajoutées")}.` : "Rien à ajouter : tout est déjà sur ce téléphone.");
+    }
+    el.restoreInfo.textContent = lines.join("\n");
+    const empty = deposits.length === 0;
+    el.restoreMergeBtn.textContent = empty ? "Restaurer" : "Fusionner avec mes fiches";
+    el.restoreMergeHelp.classList.toggle("hidden", empty);
+    el.restoreReplaceBox.classList.toggle("hidden", empty);
+    openModal(el.restoreModal);
+  }
+
+  // Copie de sécurité des fiches actuelles avant toute restauration (les 2 dernières sont gardées)
+  function readSnapshots() {
+    try {
+      const list = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function takeSnapshot() {
+    if (!deposits.length) return true;
+    try {
+      const list = readSnapshots();
+      list.unshift({ ts: Date.now(), count: deposits.length, deposits, counter: localStorage.getItem(COUNTER_KEY) || "" });
+      localStorage.setItem(SNAP_KEY, JSON.stringify(list.slice(0, 2)));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function refreshUndoButton() {
+    const snap = readSnapshots()[0];
+    el.undoRestoreBtn.classList.toggle("hidden", !snap);
+    if (snap) el.undoRestoreBtn.textContent = `Annuler la dernière restauration (${plural(snap.count, "fiche", "fiches")} avant)`;
+  }
+
+  // Étape 2 : appliquer, en fusionnant (sans rien effacer) ou en remplaçant
+  async function applyRestore(mode) {
+    if (!pendingRestore) return;
+    const { data, clean } = pendingRestore;
+    const hadData = deposits.length > 0;
+    if (!takeSnapshot() && hadData &&
+        !confirm("Impossible de garder une copie de vos fiches actuelles pour annuler. Continuer quand même ?")) return;
+
+    const replace = mode === "replace" || !hadData;
+    let added = clean.length;
+
+    if (replace) {
       deposits = clean;
-      persist();
       if (data.settings && typeof data.settings === "object") {
         const st = data.settings;
         settings = {
@@ -561,23 +698,136 @@
       }
       if (/^DKX-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(data.deviceId || "")) localStorage.setItem(DEVICE_KEY, data.deviceId);
       if (data.licence) localStorage.setItem(LICENCE_KEY, String(data.licence));
-      if (/^\d+$/.test(data.ticketCounter || "")) localStorage.setItem(COUNTER_KEY, data.ticketCounter);
-      const restoredCount = Math.max(createdCount(), parseInt(data.createdCount, 10) || 0, clean.length);
-      localStorage.setItem(CREATED_KEY, String(restoredCount));
+    } else {
+      const have = new Set(deposits.map((d) => d.id));
+      const extra = clean.filter((d) => !have.has(d.id));
+      added = extra.length;
+      deposits = [...deposits, ...extra].sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+      // Réglages : on ne complète que ce qui manque sur ce téléphone
+      const st = data.settings && typeof data.settings === "object" ? data.settings : {};
+      const merged = { ...settings };
+      if (!merged.name && st.name) { merged.name = String(st.name); merged.phone = String(st.phone || ""); merged.address = String(st.address || ""); }
+      if (!Array.isArray(merged.catalog) && Array.isArray(st.catalog)) merged.catalog = sanitizeCatalog(st.catalog);
+      settings = merged;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      // Nouveau téléphone : reprendre la licence PRO du fichier si elle est valide
+      if (!isPro && data.licence && /^DKX-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(data.deviceId || "") &&
+          await verifyLicence(data.deviceId, data.licence)) {
+        localStorage.setItem(DEVICE_KEY, data.deviceId);
+        localStorage.setItem(LICENCE_KEY, String(data.licence));
+      }
+    }
 
-      markBackedUp();
-      loadSettings();
-      await checkLicence();
-      refreshTicket();
-      renderDeposits();
-      closeModals();
-      showToast(`${clean.length} fiche(s) restaurée(s).`);
-    };
-    reader.readAsText(file);
-    el.importFile.value = "";
+    persist();
+    const backupCounter = /^\d+$/.test(data.ticketCounter || "") ? parseInt(data.ticketCounter, 10) : 0;
+    const currentCounter = parseInt(localStorage.getItem(COUNTER_KEY), 10) || 0;
+    if (backupCounter || currentCounter) localStorage.setItem(COUNTER_KEY, String(Math.max(backupCounter, currentCounter)));
+    localStorage.setItem(CREATED_KEY, String(Math.max(createdCount(), parseInt(data.createdCount, 10) || 0, deposits.length)));
+    if (replace) markBackedUp();
+
+    pendingRestore = null;
+    loadSettings();
+    await checkLicence();
+    refreshTicket();
+    renderDeposits();
+    refreshBackupBanner();
+    refreshUndoButton();
+    closeModals();
+    showToast(replace
+      ? `${plural(added, "fiche restaurée", "fiches restaurées")}.`
+      : added ? `${plural(added, "fiche ajoutée", "fiches ajoutées")}.` : "Rien à ajouter.");
   }
 
-  // Ticket séquentiel
+  function undoRestore() {
+    const list = readSnapshots();
+    const snap = list[0];
+    if (!snap) return;
+    if (!confirm(`Revenir à vos ${plural(snap.count, "fiche", "fiches")} d'avant la restauration (${fmtDateTime(new Date(snap.ts))}) ?`)) return;
+    deposits = (Array.isArray(snap.deposits) ? snap.deposits : []).filter(isValidDeposit);
+    if (/^\d+$/.test(snap.counter || "")) localStorage.setItem(COUNTER_KEY, snap.counter);
+    list.shift();
+    try { localStorage.setItem(SNAP_KEY, JSON.stringify(list)); } catch (e) { /* ignoré */ }
+    persist();
+    refreshTicket();
+    renderDeposits();
+    refreshUndoButton();
+    closeModals();
+    showToast("Restauration annulée.");
+  }
+
+  // Exports lisibles : tableau (Excel / Google Sheets) et récapitulatif du jour
+  const csvCell = (v) => {
+    let t = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // un nom saisi ne doit pas s'exécuter comme une formule
+    return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+
+  async function deliverFile(name, mime, text, title) {
+    const file = new File([text], name, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title });
+        return "shared";
+      } catch (e) {
+        if (e && e.name === "AbortError") return "cancelled";
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return "downloaded";
+  }
+
+  const shopSlug = () => (settings.name || "pressing").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase();
+
+  async function exportCsv() {
+    if (!deposits.length) { showToast("Aucune fiche à exporter.", "error"); return; }
+    const label = { todo: "À traiter", ready: "Prêt", picked: "Remis" };
+    const localPhone = (p) => String(p || "").replace(new RegExp("^" + PHONE_PREFIX), "").replace(/(\d{2})(?=\d)/g, "$1 ");
+    const head = ["Ticket", "Date de dépôt", "Client", "Téléphone", "Articles", "Total (FCFA)", "Avance (FCFA)", "Reste (FCFA)", "Retrait prévu", "Prêt le", "Remis le", "Statut"];
+    const rows = deposits.map((d) => [
+      d.ticket, d.createdAt, d.name, localPhone(d.phone), d.items, d.total, d.advance, d.balance,
+      d.pickupDate ? fmtDate(d.pickupDate) : "", d.readyAt ? fmtDate(d.readyAt) : "", d.pickedAt ? fmtDate(d.pickedAt) : "",
+      label[stateOf(d)],
+    ]);
+    // Séparateur ; et BOM : s'ouvre correctement dans Excel en français
+    const csv = "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n");
+    const res = await deliverFile(`fiches-${shopSlug()}-${toISODate(new Date())}.csv`, "text/csv", csv, "Fiches du pressing");
+    if (res !== "cancelled") showToast(res === "shared" ? "Tableau envoyé." : "Tableau téléchargé.");
+  }
+
+  const createdISO = (d) => {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d.createdAt || "");
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+  };
+
+  function dailyRecap() {
+    const today = toISODate(new Date());
+    const created = deposits.filter((d) => createdISO(d) === today);
+    const initialAdvance = (d) => Math.max(0, d.advance - (d.settledAmount || 0));
+    const cash = created.reduce((s, d) => s + initialAdvance(d), 0) +
+      deposits.filter((d) => d.paidAt === today).reduce((s, d) => s + (d.settledAmount || 0), 0);
+    const ready = deposits.filter((d) => stateOf(d) === "ready").length;
+    const late = deposits.filter((d) => isLate(d, today)).length;
+    const owed = deposits.reduce((s, d) => s + (d.balance || 0), 0);
+    const msg = [
+      `*Récap du ${fmtDate(today)}*`,
+      `*${settings.name || APP_NAME}*`,
+      ``,
+      `Dépôts reçus : ${created.length} (${fmtMoney(created.reduce((s, d) => s + d.total, 0))})`,
+      `Encaissé aujourd'hui : ${fmtMoney(cash)}`,
+      `Linge prêt à retirer : ${ready}`,
+      `Retraits en retard : ${late}`,
+      `Reste à encaisser (total) : ${fmtMoney(owed)}`,
+    ].join("\n");
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  }
+
+    // Ticket séquentiel
   function peekNextTicket() {
     let n = parseInt(localStorage.getItem(COUNTER_KEY), 10);
     if (!Number.isFinite(n)) {
@@ -941,6 +1191,8 @@
   function settleDeposit(id) {
     const dep = findDeposit(id);
     if (!dep || !confirm(`Encaisser ${fmtMoney(dep.balance)} de ${dep.name} ?`)) return;
+    dep.settledAmount = (dep.settledAmount || 0) + dep.balance;
+    dep.paidAt = toISODate(new Date());
     dep.advance = dep.total;
     dep.balance = 0;
     persist();
@@ -1033,6 +1285,11 @@
     "clear-cart": () => { cart = []; totalManual = false; cartChanged(); },
     "toggle-custom": () => { el.customRow.classList.toggle("hidden"); if (!el.customRow.classList.contains("hidden")) el.customName.focus(); },
     "add-custom": addCustomItem,
+    "restore-merge": () => applyRestore("merge"),
+    "restore-replace": () => applyRestore("replace"),
+    "undo-restore": undoRestore,
+    "export-csv": exportCsv,
+    "daily-recap": dailyRecap,
   };
 
   document.addEventListener("click", (e) => {
@@ -1058,6 +1315,8 @@
   el.form.addEventListener("input", saveDraft);
   el.name.addEventListener("input", onNameInput);
   el.search.addEventListener("input", renderDeposits);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshBackupBanner(); });
+  setInterval(refreshBackupBanner, 5 * 60 * 1000);
   el.pickup.addEventListener("input", syncPickupChips);
 
   window.addEventListener("storage", (e) => {
