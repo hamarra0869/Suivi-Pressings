@@ -421,6 +421,7 @@
     el.licenceStatus.textContent = isPro
       ? "Licence PRO active sur cet appareil : dépôts illimités."
       : `Version d'essai : ${left} dépôt(s) gratuit(s) restant(s). Envoyez l'identifiant ci-dessous pour recevoir votre clé.`;
+    el.licenceStatus.textContent += " Une licence = un téléphone. Pour changer d'appareil, restaurez votre sauvegarde dessus.";
     el.licenceForm.classList.toggle("hidden", isPro);
   }
 
