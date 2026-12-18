@@ -20,7 +20,9 @@ body.render #controls,body.render #guides{display:none}
 .sans{font-family:'Inter',sans-serif;font-weight:500}
 
 /* ---------- S1 hook ---------- */
-#hook{background:radial-gradient(120% 70% at 50% 42%, #4A372B 0%, var(--dark) 62%, #241C18 100%)}
+#hook{background:var(--dark)}
+#hook-bg{position:absolute;inset:-60px;background:url('../assets/photos/fond-marron.jpg') center/cover;filter:brightness(.82)}
+#hook-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 48%, rgba(52,42,37,.15), rgba(36,28,24,.7))}
 #hook-in{position:absolute;inset:0}
 #h-label{position:absolute;top:580px;left:0;width:1080px;text-align:center;font:500 42px 'Inter';letter-spacing:.42em;color:var(--gold);padding-left:.42em}
 .row{position:absolute;left:0;width:1080px;display:flex;justify-content:center;gap:12px}
@@ -60,17 +62,13 @@ body.render #controls,body.render #guides{display:none}
 /* ---------- S7 CTA ---------- */
 #cta{background:var(--gold);visibility:hidden}
 #cta-in{position:absolute;inset:0;transform-origin:540px 900px}
-#mono{position:absolute;left:390px;top:230px;width:300px;height:355px}
-#wordmark{position:absolute;top:600px;left:0;width:1080px;text-align:center;color:var(--dark)}
-#wordmark .le{font:500 40px 'Inter';letter-spacing:.6em;padding-left:.6em;overflow:hidden}
-#wordmark .wafou{font:400 168px/1 'Bodoni Moda';letter-spacing:.02em;overflow:hidden;padding:.04em 0 .06em}
-#wordmark .wafou span{display:inline-block}
-#wordmark .hotel{font:500 40px 'Inter';letter-spacing:.6em;padding-left:.6em;overflow:hidden;margin-top:6px}
-#c-script{position:absolute;top:930px;left:0;width:1080px;text-align:center;font-size:210px;color:var(--dark)}
-#btn{position:absolute;top:1200px;left:140px;width:800px;height:124px;background:var(--brown);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#card{position:absolute;left:250px;top:200px;width:580px;height:580px;background:var(--white);box-shadow:0 24px 60px rgba(52,42,37,.28);display:flex;align-items:center;justify-content:center}
+#logo{width:540px;height:540px;display:block}
+#c-script{position:absolute;top:820px;left:0;width:1080px;text-align:center;font-size:210px;color:var(--dark)}
+#btn{position:absolute;top:1090px;left:140px;width:800px;height:124px;background:var(--brown);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #btn-label{font:500 42px 'Inter';letter-spacing:.1em;color:var(--white);padding-left:.1em;white-space:nowrap}
 #btn-shine{position:absolute;top:-20px;bottom:-20px;width:120px;left:-200px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg)}
-#c-sub{position:absolute;top:1366px;left:140px;width:800px;text-align:center;font:500 46px 'Inter';color:var(--dark)}
+#c-sub{position:absolute;top:1252px;left:140px;width:800px;text-align:center;font:500 46px 'Inter';color:var(--dark)}
 
 /* ---------- surcouches ---------- */
 #overlay{position:absolute;inset:0;pointer-events:none}
@@ -84,3 +82,8 @@ body.render #controls,body.render #guides{display:none}
 #controls input[type=range]{flex:1}
 #controls button{width:44px;height:32px;font-size:16px}
 #row1 .flap{display:none}
+
+/* ---------- photos ---------- */
+.shot{position:absolute;inset:0;overflow:hidden}
+.shot img{position:absolute;display:block;will-change:transform}
+.chip{position:absolute;left:26px;bottom:26px;padding:12px 22px 12px 26px;background:var(--brown);color:var(--white);font:500 40px/1 'Inter';letter-spacing:.12em;white-space:nowrap}

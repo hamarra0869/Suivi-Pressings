@@ -1,9 +1,7 @@
 /* Polices libres (SIL Open Font License 1.1), fichiers locaux, aucun CDN au rendu.
    Allison      : script fin, proche des titres « Bienvenue / Réservation » du site.
-   Bodoni Moda  : serif à fort contraste, proche du mot « WAFOU » du logo.
    Inter        : sans-serif, proche du texte courant et des boutons du site. */
 @font-face{font-family:'Allison';src:url('allison-400.ttf') format('truetype');font-weight:400;font-display:block}
-@font-face{font-family:'Bodoni Moda';src:url('bodoni-moda-400.ttf') format('truetype');font-weight:400;font-display:block}
 @font-face{font-family:'Inter';src:url('inter-400.ttf') format('truetype');font-weight:400;font-display:block}
 @font-face{font-family:'Inter';src:url('inter-500.ttf') format('truetype');font-weight:500;font-display:block}
 @font-face{font-family:'Inter';src:url('inter-600.ttf') format('truetype');font-weight:600;font-display:block}

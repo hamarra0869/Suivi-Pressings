@@ -10,7 +10,7 @@ const fail = (m) => { bad++; console.log('  ✗', m); };
 
 console.log(`Durée ${info.duration} s = ${N} images à ${FPS} i/s`);
 if (Math.abs(info.duration - 25) > 1e-6) fail('durée différente de 25 s');
-const need = ['Allison 400', 'Bodoni Moda 400', 'Inter 400', 'Inter 500', 'Inter 600'];
+const need = ['Allison 400', 'Inter 400', 'Inter 500', 'Inter 600'];
 need.forEach((f) => { if (!info.fonts.includes(f)) fail('police non chargée : ' + f); });
 
 // 1) Zones de sécurité : chaque texte visible doit tenir dans le cadre sûr.
@@ -86,7 +86,7 @@ for (let i = 0; i < tracks; i++) {
     const v1 = Math.hypot(pos[f - 1][i][0] - pos[f - 2][i][0], pos[f - 1][i][1] - pos[f - 2][i][1]);
     const v2 = Math.hypot(pos[f][i][0] - pos[f - 1][i][0], pos[f][i][1] - pos[f - 1][i][1]);
     // arrêt net : rapide puis immobile d'une image à l'autre ; saut : vitesse qui triple soudainement
-    if (v1 > 12 && v2 < 0.5 && pos[f][i][2]) { stops++; stopList.push(`${names[i]} image ${f}`); }
+    if (v1 > 12 && v2 < 0.5 && pos[f][i][2] && pos[f - 1][i][2] && pos[f - 2][i][2]) { stops++; stopList.push(`${names[i]} image ${f}`); }
     if (v2 > 60 && v2 > 3 * v1 + 20 && pos[f][i][2] && pos[f - 1][i][2]) jumps++;
   }
 }
