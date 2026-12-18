@@ -1,0 +1,19 @@
+{
+  "name": "wafou-tiktok",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Film motion design vertical 9:16 (1080x1920, 60 i/s, 25 s) pour Le Wafou, Abidjan. HTML + GSAP, rendu image par image avec Chromium, encodage FFmpeg.",
+  "scripts": {
+    "preview": "http-server . -p 8080 -c-1 -o /src/index.html?preview",
+    "check": "node scripts/check.mjs",
+    "render": "node scripts/render.mjs",
+    "render:draft": "node scripts/render.mjs --draft"
+  },
+  "dependencies": {
+    "gsap": "3.15.1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "playwright": "1.63.0"
+  }
+}

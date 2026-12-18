@@ -1,0 +1,354 @@
+{
+ "whoosh-medium-soft": {
+  "duration": 0.543,
+  "sync": {
+   "at": 0.229,
+   "meets": "move-peak",
+   "how": "Ease-in-out: put the sync point at the middle of the move. Ease-out (fast start, slowing to a stop): about a quarter of the way in. Ease-in (slow start, fast exit): about three quarters of the way in."
+  },
+  "timing": {
+   "audible_start": 0.02,
+   "onset": 0.1,
+   "peak": 0.229,
+   "body_end": 0.375,
+   "audible_end": 0.506
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -15.2,
+   "tier": "soft"
+  },
+  "under_voiceover_db": -2,
+  "fits_seconds": [
+   0.28,
+   0.81
+  ]
+ },
+ "whoosh-slow-medium": {
+  "duration": 1.002,
+  "sync": {
+   "at": 0.438,
+   "meets": "move-peak",
+   "how": "Ease-in-out: put the sync point at the middle of the move. Ease-out (fast start, slowing to a stop): about a quarter of the way in. Ease-in (slow start, fast exit): about three quarters of the way in."
+  },
+  "timing": {
+   "audible_start": 0.047,
+   "onset": 0.24,
+   "peak": 0.438,
+   "body_end": 0.688,
+   "audible_end": 0.943
+  },
+  "level": {
+   "lufs": -20.5,
+   "true_peak_dbtp": -10.8,
+   "tier": "medium"
+  },
+  "under_voiceover_db": -3,
+  "fits_seconds": [
+   0.52,
+   1.5
+  ]
+ },
+ "mechanical-shutter-light": {
+  "duration": 0.11,
+  "sync": {
+   "at": 0.01,
+   "meets": "instant",
+   "how": "Sync point on the flash or the frame freezing."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.01,
+   "body_end": 0.085,
+   "audible_end": 0.104
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -11.6,
+   "tier": "light"
+  },
+  "under_voiceover_db": -2
+ },
+ "mechanical-latch-light": {
+  "duration": 0.112,
+  "sync": {
+   "at": 0.052,
+   "meets": "instant",
+   "how": "Sync point on the frame it closes."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0.005,
+   "peak": 0.052,
+   "body_end": 0.08,
+   "audible_end": 0.105
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -12,
+   "tier": "light"
+  },
+  "under_voiceover_db": -2
+ },
+ "pop-small-in": {
+  "duration": 0.04,
+  "sync": {
+   "at": 0.01,
+   "meets": "instant",
+   "how": "Put the sync point where the element reaches full size (pop in, bubble) or where it vanishes (pop out). For a scale-up with overshoot, the sync point at the peak of the overshoot."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.01,
+   "body_end": 0.025,
+   "audible_end": 0.038
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -7.6,
+   "tier": "small"
+  },
+  "under_voiceover_db": -2
+ },
+ "tone-step-1": {
+  "duration": 0.513,
+  "sync": {
+   "at": 0,
+   "meets": "instant",
+   "how": "Sync point on the frame each item appears; use the steps in order."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.012,
+   "body_end": 0.252,
+   "audible_end": 0.469
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -20.8,
+   "tier": "step"
+  },
+  "under_voiceover_db": -2
+ },
+ "tone-step-2": {
+  "duration": 0.445,
+  "sync": {
+   "at": 0,
+   "meets": "instant",
+   "how": "Sync point on the frame each item appears; use the steps in order."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.227,
+   "audible_end": 0.406
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -19.9,
+   "tier": "step"
+  },
+  "under_voiceover_db": -2
+ },
+ "tone-step-3": {
+  "duration": 0.403,
+  "sync": {
+   "at": 0,
+   "meets": "instant",
+   "how": "Sync point on the frame each item appears; use the steps in order."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.206,
+   "audible_end": 0.364
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -18.5,
+   "tier": "step"
+  },
+  "under_voiceover_db": -2
+ },
+ "tone-step-4": {
+  "duration": 0.372,
+  "sync": {
+   "at": 0,
+   "meets": "instant",
+   "how": "Sync point on the frame each item appears; use the steps in order."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.176,
+   "audible_end": 0.335
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -18,
+   "tier": "step"
+  },
+  "under_voiceover_db": -2
+ },
+ "tone-step-5": {
+  "duration": 0.347,
+  "sync": {
+   "at": 0,
+   "meets": "instant",
+   "how": "Sync point on the frame each item appears; use the steps in order."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.169,
+   "audible_end": 0.309
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -19.3,
+   "tier": "step"
+  },
+  "under_voiceover_db": -2
+ },
+ "data-countup-medium": {
+  "duration": 1.222,
+  "sync": {
+   "at": 0,
+   "meets": "action-start",
+   "how": "Start it with the count-up and match its length; the ticks ease in and out like the number. Put a number-land at the end."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.496,
+   "body_end": 1.214,
+   "audible_end": 1.219
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -12,
+   "tier": "countup"
+  },
+  "under_voiceover_db": -2,
+  "fits_seconds": [
+   1.01,
+   1.43
+  ]
+ },
+ "data-number-land": {
+  "duration": 0.233,
+  "sync": {
+   "at": 0.011,
+   "meets": "instant",
+   "how": "Sync point on the frame the final number appears."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.091,
+   "audible_end": 0.215
+  },
+  "level": {
+   "lufs": -22,
+   "true_peak_dbtp": -8.9,
+   "tier": "land"
+  },
+  "under_voiceover_db": -2
+ },
+ "shimmer-short-soft": {
+  "duration": 0.478,
+  "sync": {
+   "at": 0.012,
+   "meets": "instant",
+   "how": "Sync point near the start: put it on the frame the highlight or reveal appears; the shimmer trails after."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.012,
+   "body_end": 0.2,
+   "audible_end": 0.431
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -15.9,
+   "tier": "soft"
+  },
+  "under_voiceover_db": -3
+ },
+ "riser-1s-soft": {
+  "duration": 1.19,
+  "sync": {
+   "at": 0.982,
+   "meets": "arrival",
+   "how": "Place it so its end (the sync point) lands on the reveal: start = reveal − sync.at."
+  },
+  "timing": {
+   "audible_start": 0.08,
+   "onset": 0.485,
+   "peak": 0.982,
+   "body_end": 1.083,
+   "audible_end": 1.167
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -18.1,
+   "tier": "soft"
+  },
+  "under_voiceover_db": -3,
+  "fits_seconds": [
+   0.82,
+   1
+  ]
+ },
+ "sting-warm-short": {
+  "duration": 1.672,
+  "sync": {
+   "at": 0.107,
+   "meets": "instant",
+   "how": "Put the sync point (the hit) on the frame the logo appears or lands: start = that frame − sync.at. In a long sting the hit comes about a second in, after a lead-in, so the sound starts before the logo does."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.107,
+   "body_end": 0.809,
+   "audible_end": 1.517
+  },
+  "level": {
+   "lufs": -23,
+   "true_peak_dbtp": -16,
+   "tier": "warm"
+  },
+  "under_voiceover_db": -6
+ },
+ "click-clap-soft": {
+  "duration": 0.177,
+  "sync": {
+   "at": 0.01,
+   "meets": "instant",
+   "how": "Put the sync point on the frame the press lands."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.01,
+   "body_end": 0.045,
+   "audible_end": 0.157
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -8.7,
+   "tier": "clap soft"
+  },
+  "under_voiceover_db": -1
+ }
+}

@@ -1,0 +1,5 @@
+# Registre des films (unicité)
+
+| Client | Concept | Palette | Polices | Technique | Tempo | Geste signature |
+|---|---|---|---|---|---|---|
+| Le Wafou (hôtel, Abidjan) | « 10 min de l'aéroport » : tableau des arrivées → village ocre | brun #6A4B2E, or #F4AF14, brun foncé #342A25, blanc, ocre #ECA74F | Allison + Bodoni Moda + Inter | HTML/SVG + GSAP, rendu Chromium image par image, 60 i/s | 120 BPM (grille muette) | Arche plein cintre qui s'ouvre depuis le bas, liseré or |
