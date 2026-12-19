@@ -1,0 +1,115 @@
+{
+  "voix": "voix.mp3",
+  "mots": "mots.json",
+  "dossier_logos": "logos",
+  "decalage_voix": 0.0,
+  "charte": {
+    "fond": "#0f1f4d",
+    "fond2": "#1e3a8a",
+    "encre": "#f5f5f4",
+    "accent": "#10b981",
+    "surface": "#1b2f6e",
+    "discret": "#b4c2e6",
+    "signature": "DK",
+    "pseudo": "DEKROU PRESSING",
+    "police_titre": "/home/user/Suivi-Pressings/video-demo/polices/bricolage-grotesque-800.ttf",
+    "police_texte": "/home/user/Suivi-Pressings/video-demo/polices/dm-sans-700.ttf"
+  },
+  "son": {
+    "bpm": 120,
+    "tonalite": "A",
+    "musique_db": null,
+    "effets_db": 0.0
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "phrases": [
+        0
+      ],
+      "texte": "Un ticket papier, *ça se perd.*"
+    },
+    {
+      "type": "liste",
+      "phrases": [
+        1
+      ],
+      "titre": "1. Touchez les articles",
+      "items": [
+        {
+          "texte": "2 × Chemise",
+          "mot": "chemise,"
+        },
+        {
+          "texte": "1 × Pantalon",
+          "mot": "pantalon,"
+        },
+        {
+          "texte": "1 × Boubou",
+          "mot": "boubou."
+        }
+      ]
+    },
+    {
+      "type": "chiffre",
+      "phrases": [
+        2
+      ],
+      "valeur": 3100,
+      "suffixe": " F",
+      "mot": "total",
+      "label": "*Total* calculé seul"
+    },
+    {
+      "type": "ecran",
+      "phrases": [
+        3
+      ],
+      "titre": "Reçu N° 0147",
+      "lignes": [
+        {
+          "texte": "2 Chemises : 1 000",
+          "cote": "g",
+          "mot": "reçu"
+        },
+        {
+          "texte": "1 Pantalon : 600",
+          "cote": "g",
+          "mot": "part"
+        },
+        {
+          "texte": "1 Boubou : 1 500",
+          "cote": "g",
+          "mot": "sur"
+        },
+        {
+          "texte": "Reste : 2 100 FCFA",
+          "cote": "g",
+          "mot": "WhatsApp."
+        }
+      ]
+    },
+    {
+      "type": "titre",
+      "phrases": [
+        4
+      ],
+      "texte": "Linge prêt : *client prévenu.*"
+    },
+    {
+      "type": "cta",
+      "phrases": [
+        5
+      ],
+      "texte": "*Essai gratuit*",
+      "bouton": "30 dépôts",
+      "mot": "Essai"
+    },
+    {
+      "type": "signature",
+      "duree": 2.15,
+      "pseudo": "DEKROU PRESSING",
+      "ligne2": "Données de démonstration"
+    }
+  ]
+}

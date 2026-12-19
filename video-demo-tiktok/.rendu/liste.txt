@@ -1,0 +1,4 @@
+file '/home/user/Suivi-Pressings/video-demo-tiktok/.rendu/seg0.mp4'
+file '/home/user/Suivi-Pressings/video-demo-tiktok/.rendu/seg1.mp4'
+file '/home/user/Suivi-Pressings/video-demo-tiktok/.rendu/seg2.mp4'
+file '/home/user/Suivi-Pressings/video-demo-tiktok/.rendu/seg3.mp4'
