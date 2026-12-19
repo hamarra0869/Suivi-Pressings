@@ -1,13 +1,16 @@
-// Export final : node scripts/render.mjs [--draft]
-// 1) capture des 1500 images (1080x1920, 60 i/s) dans Chromium, envoyées à FFmpeg (H.264, yuv420p)
-// 2) bande-son : bruitages placés sur leur point de synchro (aucune musique), limiteur
+// Export final : node scripts/render.mjs [--draft] [--audio-only]
+// 1) capture des images (1080x1920, 60 i/s) dans Chromium, envoyées à FFmpeg (H.264, yuv420p)
+// 2) bande-son : voix off découpée phrase par phrase + bruitages sur leur point de synchro (aucune musique),
+//    bruitages atténués sous la voix (compression en sidechain), normalisation -14 LUFS, limiteur
 // 3) assemblage MP4 sans métadonnées + repères de calage CSV
+// --audio-only : refait seulement la bande-son sur la vidéo déjà capturée (out/_video.mp4)
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { openFilm, ROOT } from './lib.mjs';
 
 const DRAFT = process.argv.includes('--draft');
+const AUDIO_ONLY = process.argv.includes('--audio-only');
 const OUT = path.join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
 const NAME = DRAFT ? 'le-wafou_tiktok_9x16_brouillon.mp4' : 'le-wafou_tiktok_9x16.mp4';
@@ -18,6 +21,7 @@ const FPS = info.fps, N = Math.round(info.duration * FPS);
 console.log(`Rendu ${N} images · ${FPS} i/s · ${info.duration} s ${DRAFT ? '(brouillon)' : ''}`);
 
 // ---------- 1. images -> H.264 ----------
+if (!AUDIO_ONLY) {
 const enc = spawn('ffmpeg', ['-y', '-loglevel', 'error',
   '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
   '-c:v', 'libx264', '-preset', DRAFT ? 'veryfast' : 'slow', '-crf', DRAFT ? '23' : '14',
@@ -36,8 +40,9 @@ await done;
 await browser.close();
 console.log(`\r  ${N} images encodées en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 if (errors.length) console.log('  avertissements page :', errors);
+} else await browser.close();
 
-// ---------- 2. bande-son (bruitages seuls) ----------
+// ---------- 2. bande-son : voix off + bruitages ----------
 const lib = JSON.parse(readFileSync(path.join(ROOT, 'assets/sons/sons.json'), 'utf8'));
 const cues = info.cues.slice().sort((a, b) => a.t - b.t);
 const inputs = [], filters = [];
@@ -48,19 +53,33 @@ cues.forEach((c, i) => {
   inputs.push('-i', path.join(ROOT, 'assets/sons', c.id + '.wav'));
   filters.push(`[${i}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${c.gain}dB,adelay=${Math.round(start * 1000)}:all=1[a${i}]`);
 });
-const mix = `${filters.join(';')};${cues.map((_, i) => `[a${i}]`).join('')}amix=inputs=${cues.length}:normalize=0:dropout_transition=0,volume=9dB,alimiter=limit=0.85:level=false,apad,atrim=0:${info.duration}[out]`;
+const sfxBus = `${cues.map((_, i) => `[a${i}]`).join('')}amix=inputs=${cues.length}:normalize=0:dropout_transition=0,volume=5dB[sfx]`;
+// voix : une seule prise, découpée en phrases et posée aux instants du film
+const vi = cues.length, segs = info.voice.segments;
+inputs.push('-i', path.join(ROOT, 'src', info.voice.file));
+const vf = [`[${vi}:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=${segs.length}${segs.map((_, k) => `[vs${k}]`).join('')}`];
+segs.forEach((g, k) => {
+  const len = g.cut[1] - g.cut[0];
+  vf.push(`[vs${k}]atrim=start=${g.cut[0]}:end=${g.cut[1]},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st=${(len - 0.06).toFixed(3)}:d=0.06,adelay=${Math.round(g.at * 1000)}:all=1[v${k}]`);
+});
+vf.push(`${segs.map((_, k) => `[v${k}]`).join('')}amix=inputs=${segs.length}:normalize=0:dropout_transition=0,highpass=f=80,acompressor=threshold=0.12:ratio=2.5:attack=8:release=120:makeup=1.5,asplit[vo][vsc]`);
+const mix = [...filters, sfxBus, ...vf,
+  `[sfx][vsc]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=320[sfxd]`,
+  `[vo][sfxd]amix=inputs=2:normalize=0:dropout_transition=0,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.89:level=false,apad,atrim=0:${info.duration}[out]`,
+].join(';');
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', mix, '-map', '[out]', '-ar', '48000', '-c:a', 'pcm_s16le', AUDIO]);
 
 // ---------- 3. assemblage ----------
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', VIDEO, '-i', AUDIO,
   '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
   '-map_metadata', '-1', '-fflags', '+bitexact', '-movflags', '+faststart', '-t', String(info.duration), FINAL]);
-rmSync(VIDEO); rmSync(AUDIO);
+rmSync(AUDIO);
 
 // repères de calage (pour caler un montage ou vérifier les bruitages)
 const rows = [['temps_s', 'image', 'temps_musical', 'type', 'libelle']];
 info.markers.forEach((m) => rows.push([m.t.toFixed(3), m.frame, m.beat, 'scene', m.label]));
 cues.forEach((c) => rows.push([c.t.toFixed(3), Math.round(c.t * FPS), +(c.t / 0.5).toFixed(2), 'bruitage', c.id]));
+segs.forEach((g) => rows.push([g.at.toFixed(3), Math.round(g.at * FPS), +(g.at / 0.5).toFixed(2), 'voix', g.id]));
 rows.sort((a, b) => (a[0] === 'temps_s' ? -1 : b[0] === 'temps_s' ? 1 : a[0] - b[0]));
 writeFileSync(path.join(OUT, 'reperes.csv'), rows.map((r) => r.join(';')).join('\n') + '\n');
 

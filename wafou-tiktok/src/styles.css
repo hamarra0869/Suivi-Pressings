@@ -55,9 +55,7 @@ body.render #controls,body.render #guides{display:none}
 .blk .sans .w{display:inline-block}
 .rot{position:relative;height:170px}
 .rot .script{position:absolute;left:0;right:0;top:0;opacity:0}
-.dots{display:flex;justify-content:center;gap:22px;margin-top:40px}
-.dots i{display:block;width:18px;height:18px;border-radius:50%;border:3px solid var(--brown);background:transparent}
-#count{font-weight:600;display:inline-block;min-width:1.85em;text-align:center;font-variant-numeric:tabular-nums}
+#count{font-weight:600;display:inline-block;min-width:1.9em;text-align:center;font-variant-numeric:tabular-nums}
 
 /* ---------- S7 CTA ---------- */
 #cta{background:var(--gold);visibility:hidden}
@@ -68,7 +66,19 @@ body.render #controls,body.render #guides{display:none}
 #btn{position:absolute;top:1090px;left:140px;width:800px;height:124px;background:var(--brown);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #btn-label{font:500 42px 'Inter';letter-spacing:.1em;color:var(--white);padding-left:.1em;white-space:nowrap}
 #btn-shine{position:absolute;top:-20px;bottom:-20px;width:120px;left:-200px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg)}
-#c-sub{position:absolute;top:1252px;left:140px;width:800px;text-align:center;font:500 46px 'Inter';color:var(--dark)}
+#offer{position:absolute;top:1250px;left:140px;width:800px;padding:22px 24px 24px;background:var(--dark);text-align:center;overflow:hidden}
+#o-title{font:600 40px/1.15 'Inter';letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding-left:.1em;white-space:nowrap}
+#o-detail{font:500 46px/1.2 'Inter';color:var(--white);margin-top:12px;white-space:nowrap}
+#o-detail b{font-weight:600;color:var(--gold)}
+
+/* ---------- sous-titres (voix off) ---------- */
+#subs{position:absolute;left:140px;top:1508px;width:800px;height:200px;pointer-events:none}
+.pg{position:absolute;left:0;top:0;width:800px;text-align:center;font:600 60px/84px 'Inter';color:var(--dark);visibility:hidden}
+.tk{position:relative;display:inline-block;white-space:nowrap}
+.tk.hl{padding:0 .16em;margin:0 -.04em}
+.tk .bg{position:absolute;left:0;right:0;top:6px;bottom:4px;border-radius:12px;background:var(--gold);transform-origin:0 50%;transform:scaleX(0)}
+.tk .tx{position:relative}
+#subs.oncta .tk .bg{background:var(--brown)}
 
 /* ---------- surcouches ---------- */
 #overlay{position:absolute;inset:0;pointer-events:none}

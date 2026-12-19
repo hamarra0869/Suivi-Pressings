@@ -25,7 +25,7 @@ export async function openFilm() {
   }
   const info = await page.evaluate(() => ({
     duration: window.__film.duration(), fps: window.__film.fps,
-    cues: window.__film.cues, markers: window.__film.markers,
+    cues: window.__film.cues, markers: window.__film.markers, voice: window.__film.voice,
     fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`),
   }));
   const seek = (t) => page.evaluate((t) => window.__film.seek(t), t);

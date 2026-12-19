@@ -63,7 +63,8 @@
       { img: 's-cavally', at: 20.5, label: 'CAVALLY · 25 m²' },
     ],
   };
-  const SCN = { s2: [2.0, 7.0], s3: [6.25, 11.0], s4: [10.25, 15.0], s5: [14.25, 19.0], s6: [18.25, 22.0] };
+  const SCN = { s2: [2.0, 7.0], s3: [6.25, 11.0], s4: [10.25, 15.0], s5: [14.25, 19.0], s6: [18.25, 22.5] };
+  const CTA_A = 21.75, CTA_B = 22.5; // arche d'ouverture du bloc Réservation
   const SWAPS = { s3: 6.5, s4: 10.5, s5: 14.5, s6: 18.5 };
   const IW = 916, IH = 966, PH = 1060; // fenêtre du cadre, hauteur des images préparées
 
@@ -81,7 +82,37 @@
   const ALL_SHOTS = Object.values(SHOTS).flat();
 
   $('#btn-label').textContent = W.cta.label.toUpperCase();
-  $('#c-sub').textContent = W.cta.sub;
+  $('#o-title').textContent = W.offre.titre;
+  $('#o-detail').innerHTML = W.offre.detail + (W.offre.code ? ` · code <b>${W.offre.code}</b>` : '');
+
+  // ------------------------------------------------------------------
+  // Sous-titres mot à mot (voix off) : une page = 1 à 2 lignes, chaque mot apparaît quand il est dit
+  // ------------------------------------------------------------------
+  const V = window.WAFOU_VOIX, PAGES = [];
+  V.phrases.forEach((ph) => {
+    const t0 = ph.words[0][1];
+    ph.len = ph.cut[1] - ph.cut[0];
+    if (ph.show === false) return;
+    let page = null;
+    ph.tokens.forEach(([txt, wi, o = {}]) => {
+      const at = +(ph.at + (ph.words[wi][1] - t0) - V.lead).toFixed(3);
+      if (!page || o.br) {
+        page = { el: document.createElement('div'), tks: [], at, ph };
+        page.el.className = 'pg';
+        $('#subs').appendChild(page.el);
+        PAGES.push(page);
+      }
+      const sp = document.createElement('span');
+      sp.className = 'tk txt' + (o.hl ? ' hl' : '');
+      sp.innerHTML = (o.hl ? '<i class="bg"></i>' : '') + `<span class="tx">${txt}</span>`;
+      page.el.append(sp, ' ');
+      page.tks.push({ el: sp, at, hl: !!o.hl, count: !!o.count });
+    });
+  });
+  PAGES.forEach((p, i) => {
+    const n = PAGES[i + 1];
+    p.end = n && n.ph === p.ph ? n.at - 0.04 : p.ph.hold ? null : p.ph.at + p.ph.len + 0.15;
+  });
   if (!W.demoBadge) $('#demo').remove();
 
   // motif losangé (fond du bloc Réservation)
@@ -105,15 +136,6 @@
   tiles($('#row1'), 'ABIDJAN');
   tiles($('#row2'), '10 MIN');
 
-  // lignes de texte découpées en mots ; « | » force un retour à la ligne
-  function splitLines(el) {
-    const toWords = (l) => l.trim().split(/\s+(?![^<]*>)/).map((w) => `<span class="w">${w}</span>`).join(' ');
-    if (el.innerHTML.includes('|')) {
-      el.innerHTML = el.innerHTML.split('|').map((l) => `<span class="ln">${toWords(l)}</span>`).join('');
-      return;
-    }
-    el.innerHTML = `<span class="ln">${toWords(el.innerHTML)}</span>`;
-  }
   // une ligne de titre tient dans la largeur sûre (800 px), mesure en px de mise en page
   function fit(el, max = 800, min = 120) {
     let fs = parseFloat(getComputedStyle(el).fontSize);
@@ -135,18 +157,21 @@
     tl.fromTo(el, { clipPath: 'inset(-20% 100% -40% -4%)' }, { clipPath: 'inset(-20% -4% -40% -4%)', duration: dur, ease: 'power2.inOut' }, at);
     tl.fromTo(el, { y: 18 }, { y: 0, duration: dur, ease: SP }, at);
   }
-  const wordsIn = (el, at, stagger = 0.05) => tl.fromTo($$('.w', el), { yPercent: 115 }, { yPercent: 0, duration: 0.75, stagger, ease: SP }, at);
   const blockOut = (blk, at) => tl.to(blk, { y: -40, opacity: 0, duration: 0.25, ease: OUT }, at);
   const capIn = (s, at) => tl.fromTo(`.cap[data-s="${s}"] span`, { y: 112 }, { y: 0, duration: 0.75, ease: SP }, at);
   const capOut = (s, at) => tl.to(`.cap[data-s="${s}"] span`, { y: -112, duration: 0.25, ease: OUT }, at);
 
   function build() {
-    $$('.blk .sans').forEach(splitLines);
     $$('.blk .script, #h-script, #c-script').forEach((e) => fit(e));
     $$('.blk').forEach((b) => gsap.set(b, { visibility: 'visible', opacity: 1 }));
     gsap.set('.blk .script, #h-script, #c-script', { clipPath: 'inset(-20% 100% -40% -4%)' });
     gsap.set('.cap span', { y: 112 });
-    gsap.set('.blk .w', { yPercent: 115 });
+    // pages de sous-titres : 2 lignes au plus dans 800 px
+    PAGES.forEach((p) => {
+      let fs = 60;
+      while (p.el.offsetHeight > 2 * 84 + 2 && fs > 44) { fs -= 2; p.el.style.fontSize = fs + 'px'; }
+    });
+    gsap.set('.pg', { visibility: 'hidden' });
 
     // ---------- coupes entre plans d'une même scène : volet qui monte, centré sur le temps ----------
     Object.values(SHOTS).forEach((list) => list.forEach((s, i) => {
@@ -172,7 +197,6 @@
     mark(2.5, 'S2 façade · Bienvenue');
     capIn(2, 2.6); cue(2.75, 'click-clap-soft', -2);
     writeIn($('.blk[data-s="2"] .script'), 2.9); cue(3.0, 'shimmer-short-soft', -3);
-    wordsIn($('.blk[data-s="2"] .sans'), 3.45); cue(3.5, 'pop-small-in', 0);
     cue(5.0, 'whoosh-medium-soft', -6); mark(5.0, 'coupe : paillote');
 
     function sceneSwap(from, to, at) {
@@ -188,61 +212,81 @@
     sceneSwap(2, 3, 6.5);
     mark(6.5, 'S3 piscine · Bain de soleil');
     writeIn($('.blk[data-s="3"] .script'), 6.9); cue(7.0, 'shimmer-short-soft', -3);
-    wordsIn($('.blk[data-s="3"] .sans'), 7.45); cue(7.5, 'pop-small-in', 0);
     cue(9.0, 'whoosh-medium-soft', -6); mark(9.0, 'coupe : jardin');
 
     // ---------------- S4 · Chambres (10,25 – 15,0 s) ----------------
     sceneSwap(3, 4, 10.5);
     mark(10.5, 'S4 hébergement : Clubs, Luxes, Suites, Prestiges');
     writeIn($('.blk[data-s="4"] .script'), 10.9); cue(11.0, 'shimmer-short-soft', -3);
-    wordsIn($('.blk[data-s="4"] .sans'), 11.45, 0.04); cue(11.5, 'pop-small-in', 0);
     [12.0, 13.0, 14.0].forEach((at) => cue(at, 'click-clap-soft', -3));
 
     // ---------------- S5 · Restauration (14,25 – 19,0 s) ----------------
     sceneSwap(4, 5, 14.5);
     mark(14.5, 'S5 restauration');
-    const rot = $$('.blk[data-s="5"] .rot .script'), dots = $$('#r-dots i');
+    const rot = $$('.blk[data-s="5"] .rot .script');
     gsap.set(rot, { clipPath: 'none' });
     rot.forEach((el, i) => {
       const at = 15.0 + i * 0.5;
       tl.fromTo(el, { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: SP }, at - 0.05);
       if (i < rot.length - 1) tl.to(el, { yPercent: -45, opacity: 0, duration: 0.2, ease: OUT }, at + 0.25);
-      tl.to(dots[i], { backgroundColor: C.brown, scale: 1.25, duration: 0.25, ease: 'power2.out' }, at - 0.05);
-      tl.to(dots[i], { scale: 1, duration: 0.5, ease: SP }, at + 0.2);
       cue(at, `tone-step-${i + 1}`, 0);
     });
-    tl.fromTo('#r-dots', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 14.8);
     mark(16.5, 'coupe : dîner');
 
     // ---------------- S6 · Évènementiel (18,25 – 22,0 s) ----------------
     sceneSwap(5, 6, 18.5);
     mark(18.5, 'S6 évènementiel : 4 salles');
     writeIn($('.blk[data-s="6"] .script'), 18.9); cue(19.0, 'shimmer-short-soft', -3);
-    wordsIn($('.blk[data-s="6"] .sans'), 19.45); cue(19.5, 'pop-small-in', 0);
     [19.75, 20.5].forEach((at) => cue(at, 'mechanical-latch-light', -7));
-    tl.fromTo(counter, { n: 4 }, { n: 250, duration: 1.0, ease: 'power2.inOut' }, 19.75);
-    cue(19.75, 'data-countup-medium', -4);
-    cue(20.75, 'data-number-land', -1);
-    tl.fromTo('#count', { scale: 1 }, { keyframes: [{ scale: 1.18, duration: 0.12, ease: 'power2.out' }, { scale: 1, duration: 0.5, ease: SP }] }, 20.75);
 
-    // ---------------- S7 · CTA (21,25 – 25,0 s) ----------------
-    blockOut('.blk[data-s="6"]', 21.2);
-    capOut(6, 21.25);
-    mark(21.25, 'T6 arche : bloc Réservation');
-    cue(21.625, 'whoosh-slow-medium', -2);
-    mark(22.0, 'S7 logo + CTA');
-    tl.fromTo('#card', { scale: 0.7, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 0.75, ease: SP }, 21.75);
-    tl.fromTo('#logo', { scale: 1.12, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 1.0, ease: SPsoft }, 21.9);
-    cue(22.0, 'sting-warm-short', 0);
-    writeIn($('#c-script'), 22.5); cue(22.6, 'shimmer-short-soft', -4);
-    tl.fromTo('#btn', { scaleX: 0, transformOrigin: '50% 50%' }, { scaleX: 1, duration: 0.75, ease: SP }, 23.0);
-    tl.fromTo('#btn-label', { yPercent: 140 }, { yPercent: 0, duration: 0.75 }, 23.15);
-    cue(23.1, 'click-clap-soft', 0);
-    tl.fromTo('#c-sub', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.75 }, 23.5);
-    cue(23.55, 'pop-small-in', -2);
-    tl.fromTo('#btn-shine', { left: -200 }, { left: 1000, duration: 0.75, ease: 'power2.inOut' }, 24.0);
-    cue(24.3, 'shimmer-short-soft', -6);
-    mark(25.0, 'fin');
+    // ---------------- S7 · CTA + offre (21,75 – 27,0 s) ----------------
+    blockOut('.blk[data-s="6"]', CTA_A - 0.05);
+    capOut(6, CTA_A);
+    mark(CTA_A, 'T6 arche : bloc Réservation');
+    cue(CTA_A + 0.375, 'whoosh-slow-medium', -2);
+    mark(CTA_B, 'S7 logo + CTA');
+    tl.fromTo('#card', { scale: 0.7, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 0.75, ease: SP }, 22.25);
+    tl.fromTo('#logo', { scale: 1.12, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 1.0, ease: SPsoft }, 22.4);
+    cue(22.5, 'sting-warm-short', -2);
+    writeIn($('#c-script'), 23.0); cue(23.1, 'shimmer-short-soft', -4);
+    tl.fromTo('#btn', { scaleX: 0, transformOrigin: '50% 50%' }, { scaleX: 1, duration: 0.75, ease: SP }, 23.5);
+    tl.fromTo('#btn-label', { yPercent: 140 }, { yPercent: 0, duration: 0.75 }, 23.65);
+    cue(23.6, 'click-clap-soft', 0);
+    tl.fromTo('#btn-shine', { left: -200 }, { left: 1000, duration: 0.75, ease: 'power2.inOut' }, 24.5);
+    cue(24.8, 'shimmer-short-soft', -6);
+    // l'offre arrive sur « au meilleur tarif »
+    const pOffer = PAGES[PAGES.length - 1].at;
+    mark(pOffer, 'Offre : meilleur tarif en direct');
+    tl.fromTo('#offer', { scaleX: 0, transformOrigin: '50% 50%' }, { scaleX: 1, duration: 0.75, ease: SP }, pOffer - 0.1);
+    tl.fromTo('#o-title', { yPercent: 160, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.75 }, pOffer + 0.05);
+    tl.fromTo('#o-detail', { yPercent: 140, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.75 }, pOffer + 0.2);
+    cue(pOffer, 'data-number-land', -4);
+    cue(pOffer + 0.25, 'pop-small-in', -3);
+    mark(DUR, 'fin');
+
+    // ---------------- sous-titres ----------------
+    PAGES.forEach((p) => {
+      const onCta = p.ph.id === 'cta';
+      tl.set(p.el, { visibility: 'visible' }, p.at - 0.02);
+      p.tks.forEach((k) => {
+        tl.fromTo(k.el, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: 'power2.out' }, k.at);
+        tl.fromTo(k.el, { y: 26, scale: 0.84 }, { y: 0, scale: 1, duration: 0.4, ease: SP }, k.at);
+        if (k.hl) {
+          tl.fromTo($('.bg', k.el), { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'power3.out' }, k.at + 0.06);
+          if (onCta) tl.fromTo($('.tx', k.el), { color: C.dark }, { color: C.white, duration: 0.2, ease: 'power2.out' }, k.at + 0.1);
+        }
+        if (k.count) {
+          tl.fromTo(counter, { n: 4 }, { n: 250, duration: 0.6, ease: 'power2.inOut' }, k.at + 0.08);
+          cue(k.at + 0.08, 'data-countup-medium', -8);
+          cue(k.at + 0.68, 'data-number-land', -5);
+          tl.fromTo('#count', { scale: 1 }, { keyframes: [{ scale: 1.16, duration: 0.12, ease: 'power2.out' }, { scale: 1, duration: 0.5, ease: SP }] }, k.at + 0.68);
+        }
+      });
+      if (p.end != null) {
+        tl.to(p.el, { y: -18, opacity: 0, duration: 0.16, ease: OUT }, p.end);
+        tl.set(p.el, { visibility: 'hidden' }, p.end + 0.17);
+      }
+    });
     tl.set({}, {}, DUR);
   }
 
@@ -328,11 +372,12 @@
     $('#count').textContent = Math.round(counter.n);
 
     // CTA plein écran (arche) + avancée lente vers la caméra
-    const pCta = archP(t, 21.25, 22.0);
+    const pCta = archP(t, CTA_A, CTA_B);
+    $('#subs').classList.toggle('oncta', t >= CTA_B);
     setArch($('#cta'), pCta, 540, 1930, 2700, 3400);
     if (!line) line = drawArchLine(pCta, false, 540, 1930, 2700, 3400);
     if (pCta >= 1) $('#page').style.visibility = 'hidden';
-    $('#cta-in').style.transform = `scale(${1 + 0.03 * sine((t - 21.5) / 3.5)})`;
+    $('#cta-in').style.transform = `scale(${1 + 0.03 * sine((t - 22.0) / (DUR - 22.0))})`;
     $$('#cta .pat').forEach((p) => p.setAttribute('transform', `translate(0 ${-t * 6})`));
     archLine.style.visibility = line ? 'visible' : 'hidden';
   }
@@ -348,7 +393,8 @@
     seek(0);
     window.__ready = true;
   });
-  window.__film = { seek, ready, duration: () => tl.duration(), fps: FPS, cues: CUES, markers: MARKERS };
+  window.__film = { seek, ready, duration: () => tl.duration(), fps: FPS, cues: CUES, markers: MARKERS,
+    voice: { file: V.file, segments: V.phrases.map((p) => ({ id: p.id, at: p.at, cut: p.cut })) } };
 
   // prévisualisation
   const params = new URLSearchParams(location.search);

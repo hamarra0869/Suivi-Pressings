@@ -9,7 +9,7 @@ let bad = 0;
 const fail = (m) => { bad++; console.log('  ✗', m); };
 
 console.log(`Durée ${info.duration} s = ${N} images à ${FPS} i/s`);
-if (Math.abs(info.duration - 25) > 1e-6) fail('durée différente de 25 s');
+if (info.duration < 15 || info.duration > 30) fail('durée hors de la plage TikTok 15-30 s');
 const need = ['Allison 400', 'Inter 400', 'Inter 500', 'Inter 600'];
 need.forEach((f) => { if (!info.fonts.includes(f)) fail('police non chargée : ' + f); });
 

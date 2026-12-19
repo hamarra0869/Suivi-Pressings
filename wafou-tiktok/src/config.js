@@ -4,7 +4,7 @@ window.WAFOU = {
   height: 1920,
   fps: 60,
   bpm: 120,           // grille de calage silencieuse : 1 temps = 0,5 s = 30 images
-  duration: 25,       // secondes (1500 images)
+  duration: 27,       // secondes (1620 images)
 
   // Zones de sécurité TikTok (px). Aucun texte hors de ce cadre.
   safe: { top: 150, right: 140, bottom: 180, left: 60 },
@@ -22,7 +22,19 @@ window.WAFOU = {
   // Textes : uniquement des formulations lues sur le site.
   cta: {
     label: 'Réservez sur lewafou.com', // CTA choisi par le client
-    sub: "À 10 minutes de l'aéroport",
+  },
+
+  // OFFRE affichée sur le bloc Réservation, au moment où la voix dit « au meilleur tarif ».
+  // Base vérifiée sur lewafou.com (relevé du 18/12/2026) :
+  //   « Réservez, en ligne, par email, téléphone et whatsapp pour bénéficier des meilleurs tarifs »
+  //   « Petit déjeuner inclu » (fiches Clubs, Luxes, Suites, Prestiges)
+  // À FAIRE VALIDER PAR L'HÔTEL avant diffusion.
+  offre: {
+    titre: 'Meilleur tarif en direct',
+    detail: 'Petit-déjeuner inclus',
+    // Code TikTok à créer par l'hôtel dans le champ « Code de réduction » de son formulaire.
+    // null = pas de code affiché. Exemple une fois créé : 'WAFOUTIKTOK'. Ne jamais mettre un code qui n'existe pas.
+    code: null,
   },
 
   // Démo non commandée : mention « DÉMO » visible. Passer à false pour un film commandé.
