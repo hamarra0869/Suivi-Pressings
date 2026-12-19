@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Wafou · buffet du dimanche · TikTok 9:16</title>
+<link rel="stylesheet" href="../assets/polices/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="buffet.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <!-- S1 · HOOK : tableau à volets « CHAQUE DIMANCHE » -->
+  <section id="hook" class="layer">
+    <div id="hook-bg"></div>
+    <div id="hook-in">
+      <div class="label txt" id="h-label">CHAQUE</div>
+      <div class="row" id="b-row"></div>
+      <div class="script txt" id="h-script">Buffet à volonté</div>
+      <div class="caps txt" id="h-brand"><span>LE WAFOU · ABIDJAN</span></div>
+    </div>
+  </section>
+
+  <!-- S2 à S4 · page au style du site -->
+  <section id="page" class="layer">
+    <div id="frame"><div id="inner">
+      <div class="scene" id="s2"></div>
+      <div class="scene" id="s3"></div>
+      <div class="scene" id="s4"></div>
+    </div></div>
+    <div id="band">
+      <div class="cap txt" data-s="2"><span>BUFFET À VOLONTÉ</span></div>
+      <div class="cap txt" data-s="3"><span>CHAQUE DIMANCHE</span></div>
+      <div class="cap txt" data-s="4"><span>RESTAURATION</span></div>
+    </div>
+    <div id="body">
+      <div class="blk" data-s="2"><div class="script txt">Gastronomie</div></div>
+      <div class="blk" data-s="3"><div class="script txt">Thématiques</div></div>
+      <div class="blk" data-s="4"><div class="script txt">À volonté</div></div>
+    </div>
+  </section>
+
+  <!-- S5 · CTA : bloc « Réservation » du site -->
+  <section id="cta" class="layer">
+    <svg class="pattern" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true"></svg>
+    <div id="cta-in">
+      <div id="card"><img id="logo" src="../assets/photos/logo.png" alt="Le Wafou Hotel"></div>
+      <div class="script txt" id="c-script">Réservation</div>
+      <div id="btn"><span id="btn-label" class="txt"></span><i id="btn-shine"></i></div>
+      <div id="offer"><div id="o-title" class="txt"></div><div id="o-detail" class="txt"></div></div>
+    </div>
+  </section>
+
+  <!-- sous-titres mot à mot, calés sur la voix off -->
+  <div id="subs"></div>
+
+  <svg id="overlay" viewBox="0 0 1080 1920" width="1080" height="1920">
+    <defs><clipPath id="ic"><rect x="82" y="202" width="916" height="966"/></clipPath></defs>
+    <path id="archline" fill="none" stroke-width="10" stroke-linecap="round"/>
+  </svg>
+  <div id="demo" class="txt">DÉMO</div>
+  <div id="guides"></div>
+</div>
+</div>
+
+<div id="controls">
+  <button id="play">▶︎</button>
+  <input id="scrub" type="range" min="0" max="899" value="0">
+  <span id="time">0.00 s</span>
+  <label><input type="checkbox" id="showSafe" checked> zones TikTok</label>
+</div>
+
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="config.js"></script>
+<script src="commun.js"></script>
+<script src="scenes.js"></script>
+<script src="voix-buffet.js"></script>
+<script src="buffet.js"></script>
+</body>
+</html>

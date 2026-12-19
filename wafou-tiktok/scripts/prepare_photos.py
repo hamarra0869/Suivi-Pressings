@@ -36,6 +36,8 @@ PHOTOS = {
     "prestiges":   ("2024/07/HEBERGEMENT-PRESTIGES-01.jpg", (0, 420, 1150, 1633)),  # lit seul, tableau exclu
     "assiette":    ("2024/08/ACCUEIL-SLIDESHOW-02.jpg", (250, 0, 914, 700)),
     "diner":       ("2024/07/RESTAURATION-DINER-GALA-PERSONALISE.jpg", (420, 0, 1876, 1536)),
+    # version courte buffet : centre de la table seulement (convives, mains et nageur hors cadre)
+    "table-buffet": ("2024/07/CORPORATE-BREAKFAST.jpg", (865, 690, 1415, 1270)),
     "s-paillote":  ("2024/07/EVENEMENTIEL-PAILLOTE-01.jpg", (120, 0, 768, 683)),
     "s-bandama":   ("2024/07/EVENEMENTIEL-BANDAMA-01.jpg", (420, 0, 1876, 1536)),
     "s-comoe":     ("2024/07/EVENEMENTIEL-COMOE-01.jpg", (700, 0, 2156, 1536)),

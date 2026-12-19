@@ -33,6 +33,26 @@ Images : **photos et logo originaux de lewafou.com**, téléchargés et recadré
 
 Chaque son et chaque début de scène est listé, avec son image, dans `out/reperes.csv` (écrit par l'export).
 
+## Version courte « Buffet du dimanche » (15 s)
+
+`src/buffet.html` · même charte, même arche, même voix. Source unique : page Restauration du site, « Buffet à volonté : Chaque dimanche un buffet gastronomique aux thématiques variées et à volonté », et son formulaire « Réservation ».
+
+| Scène | Temps | Visuel | Voix et sous-titres |
+|---|---|---|---|
+| S1 Hook | 0–2,75 s | Tableau à volets qui se fige sur DIMANCHE (0,3–0,86 s), *Buffet à volonté*, LE WAFOU · ABIDJAN | « Chaque dimanche, au Wafou… » (pas de sous-titre) |
+| S2 | 2,0–5,5 s | Assiette de crevettes au bord de la piscine · BUFFET À VOLONTÉ · *Gastronomie* | Un buffet **gastronomique.** |
+| S3 | 4,5–7,75 s | Table dressée : fleurs, viennoiseries, fruits, jus · CHAQUE DIMANCHE · *Thématiques* | Des thématiques **variées.** |
+| S4 | 6,5–9,5 s | Tables dressées sous la paillote · RESTAURATION · *À volonté* | Et tout, **à volonté.** |
+| S5 CTA | 8,75–15 s | Bloc Réservation : logo, bouton RÉSERVEZ SUR LEWAFOU.COM, carte CHAQUE DIMANCHE / Buffet gastronomique à volonté | Réservez votre **table** / sur **lewafou.com.** |
+
+Attention : **le site n'a aucune photo du buffet lui-même.** Les trois plans sont des photos réelles du restaurant du Wafou (assiette de la page d'accueil, table du petit-déjeuner recadrée sans convives, tables du dîner de gala) qui illustrent le buffet. Avant diffusion, les remplacer par des photos du vrai buffet du dimanche (sans personne). Ni prix ni horaires : le site n'en donne pas.
+
+```bash
+npm run preview:buffet   # aperçu
+npm run check:buffet     # contrôle
+npm run render:buffet    # -> out/le-wafou_buffet_9x16.mp4
+```
+
 ## Fichiers
 
 ```
@@ -41,7 +61,7 @@ wafou-tiktok/
 ├── registre.md             fiche d'unicité du film
 ├── assets/
 │   ├── photos/             photos et logo du site (créés par prepare_photos.py, hors git)
-│   ├── voix/               voix off ElevenLabs voix-brute.mp3 (hors git)
+│   ├── voix/               voix off ElevenLabs voix-brute.mp3, voix-buffet.mp3 (hors git)
 │   ├── polices/            Allison, Inter (TTF, licence OFL.txt) + fonts.css
 │   └── sons/               16 bruitages CC0 (WAV 48 kHz) + sons.json (points de synchro)
 ├── src/
@@ -50,6 +70,9 @@ wafou-tiktok/
 │   ├── config.js           réglages : durée, zones TikTok, couleurs, CTA, offre, mention DÉMO
 │   ├── voix.js             voix off : découpe des phrases, horodatage des mots, sous-titres et mots clés
 │   ├── scenes.js           géométrie de l'arche
+│   ├── commun.js           partagé : ressort, sous-titres mot à mot, titres ajustés, volets, motif
+│   ├── buffet.html/.css/.js version courte « Buffet du dimanche » (15 s)
+│   ├── voix-buffet.js      voix et sous-titres de la version buffet
 │   └── film.js             plans photo, timeline GSAP, sous-titres, courbes ressort, panoramiques, bruitages
 └── scripts/
     ├── prepare_photos.py   téléchargement et recadrage des photos du site

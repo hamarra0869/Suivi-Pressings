@@ -37,6 +37,20 @@ window.WAFOU = {
     code: null,
   },
 
+  // Version courte « Buffet du dimanche » (src/buffet.html)
+  // Source : page Restauration de lewafou.com, « Buffet à volonté : Chaque dimanche un buffet gastronomique
+  // aux thématiques variées et à volonté », et son formulaire « Réservation » (date, matin/midi/soir, couverts).
+  // Ni prix ni horaires du buffet sur le site : rien de tel n'est affiché. À compléter seulement avec l'hôtel.
+  buffet: {
+    duration: 15,
+    cta: 'Réservez sur lewafou.com',
+    carte: {
+      titre: 'Chaque dimanche',
+      detail: 'Buffet gastronomique à volonté',
+      code: null, // code de réduction créé par l'hôtel, sinon null
+    },
+  },
+
   // Démo non commandée : mention « DÉMO » visible. Passer à false pour un film commandé.
   demoBadge: true,
 };

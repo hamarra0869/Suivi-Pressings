@@ -1,20 +1,21 @@
-// Export final : node scripts/render.mjs [--draft] [--audio-only]
+// Export final : node scripts/render.mjs [--film=buffet] [--draft] [--audio-only]
 // 1) capture des images (1080x1920, 60 i/s) dans Chromium, envoyées à FFmpeg (H.264, yuv420p)
 // 2) bande-son : voix off découpée phrase par phrase + bruitages sur leur point de synchro (aucune musique),
 //    bruitages atténués sous la voix (compression en sidechain), normalisation -14 LUFS, limiteur
 // 3) assemblage MP4 sans métadonnées + repères de calage CSV
-// --audio-only : refait seulement la bande-son sur la vidéo déjà capturée (out/_video.mp4)
+// --audio-only : refait seulement la bande-son sur la vidéo déjà capturée (out/_video_<film>.mp4)
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { openFilm, ROOT } from './lib.mjs';
+import { openFilm, ROOT, FILM } from './lib.mjs';
 
 const DRAFT = process.argv.includes('--draft');
 const AUDIO_ONLY = process.argv.includes('--audio-only');
 const OUT = path.join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
-const NAME = DRAFT ? 'le-wafou_tiktok_9x16_brouillon.mp4' : 'le-wafou_tiktok_9x16.mp4';
-const VIDEO = path.join(OUT, '_video.mp4'), AUDIO = path.join(OUT, '_audio.wav'), FINAL = path.join(OUT, NAME);
+const BASE = FILM === 'index' ? 'le-wafou_tiktok_9x16' : `le-wafou_${FILM}_9x16`;
+const NAME = DRAFT ? BASE + '_brouillon.mp4' : BASE + '.mp4';
+const VIDEO = path.join(OUT, `_video_${FILM}.mp4`), AUDIO = path.join(OUT, `_audio_${FILM}.wav`), FINAL = path.join(OUT, NAME);
 
 const { browser, page, seek, info, errors } = await openFilm();
 const FPS = info.fps, N = Math.round(info.duration * FPS);
@@ -81,7 +82,7 @@ info.markers.forEach((m) => rows.push([m.t.toFixed(3), m.frame, m.beat, 'scene',
 cues.forEach((c) => rows.push([c.t.toFixed(3), Math.round(c.t * FPS), +(c.t / 0.5).toFixed(2), 'bruitage', c.id]));
 segs.forEach((g) => rows.push([g.at.toFixed(3), Math.round(g.at * FPS), +(g.at / 0.5).toFixed(2), 'voix', g.id]));
 rows.sort((a, b) => (a[0] === 'temps_s' ? -1 : b[0] === 'temps_s' ? 1 : a[0] - b[0]));
-writeFileSync(path.join(OUT, 'reperes.csv'), rows.map((r) => r.join(';')).join('\n') + '\n');
+writeFileSync(path.join(OUT, FILM === 'index' ? 'reperes.csv' : `reperes_${FILM}.csv`), rows.map((r) => r.join(';')).join('\n') + '\n');
 
 const probe = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames:format=duration,size,bit_rate', '-of', 'compact', FINAL]).toString();
 console.log(probe.trim());

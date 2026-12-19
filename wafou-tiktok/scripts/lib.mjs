@@ -5,6 +5,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Film à ouvrir : --film=buffet -> src/buffet.html ; par défaut le film principal src/index.html
+export const FILM = (process.argv.find((a) => a.startsWith('--film=')) || '--film=index').slice(7);
+if (!/^[a-z0-9-]+$/.test(FILM)) throw new Error('nom de film invalide : ' + FILM);
 
 export async function openFilm() {
   const opts = {};
@@ -15,7 +18,7 @@ export async function openFilm() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(pathToFileURL(path.join(ROOT, 'src/index.html')).href + '?render');
+  await page.goto(pathToFileURL(path.join(ROOT, 'src', FILM + '.html')).href + '?render');
   try {
     await page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 });
   } catch (e) {

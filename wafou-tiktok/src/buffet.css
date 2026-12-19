@@ -1,0 +1,7 @@
+/* Version courte « Buffet du dimanche » : seuls les écarts avec styles.css */
+#h-label{top:650px}
+#b-row{top:730px;gap:10px}
+#b-row .tile{width:96px}
+#b-row .tile .ch{font-size:96px;color:var(--gold)}
+#h-script{top:940px;font-size:190px}
+#h-brand{top:1220px}
