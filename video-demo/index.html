@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>DEKROU PRESSING — film démo</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+  :root{
+    --bg:#f5f5f4; --ink:#0f172a; --ink2:#475569; --navy:#1e3a8a; --green:#10b981;
+    --paper:#fffdf7; --line:#e7e5e4;
+    --title:"bricolage-grotesque", sans-serif; --text:"dm-sans", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+  body{font-family:var(--text);color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  #stage{position:absolute;inset:0;overflow:hidden}
+
+  /* Légendes */
+  .cap{position:absolute;left:64px;right:64px;top:300px;font-family:var(--title);font-weight:800;
+       font-size:84px;line-height:1.0;letter-spacing:-0.03em;color:var(--ink)}
+  .cap .l{display:block;overflow:hidden;padding-bottom:10px}
+  .cap .l > span{display:inline-block;will-change:transform}
+  .cap .num{color:var(--navy)}
+  .cap .acc{color:var(--navy)}
+
+  /* Ticket papier */
+  #ticket{position:absolute;left:230px;top:700px;width:620px;height:760px;background:var(--paper);
+          border-radius:6px;box-shadow:0 10px 20px rgba(15,23,42,.10);padding:56px 56px;
+          transform-origin:50% 0%}
+  #ticket::before{content:"";position:absolute;left:24px;right:24px;top:22px;border-top:4px dashed #d6d3d1}
+  #ticket h3{font-family:var(--text);font-weight:800;font-size:44px;letter-spacing:.04em;color:#57534e;margin-top:18px}
+  #ticket p{font-size:44px;font-weight:600;color:#57534e;border-bottom:3px solid var(--line);padding:22px 0 14px}
+  #ticket p.blank{color:#a8a29e}
+
+  /* Téléphone (écran plat, sans appareil) */
+  #phone{position:absolute;left:110px;top:620px;width:860px;height:880px;border-radius:48px;background:#fff;
+         box-shadow:0 12px 24px rgba(15,23,42,.10);overflow:hidden;border:3px solid #e2e8f0}
+  .view{position:absolute;inset:0}
+  .hdr{height:150px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:24px;padding:0 44px}
+  .hdr img{width:76px;height:76px;border-radius:18px}
+  .hdr b{font-size:52px;font-weight:800}
+  .row{display:flex;align-items:center;justify-content:space-between;height:142px;margin:0 44px;border-bottom:3px solid #f1f5f9}
+  .row .n{font-size:50px;font-weight:700}
+  .row .p{font-size:40px;font-weight:600;color:var(--ink2);margin-top:2px}
+  .qty{display:flex;align-items:center;gap:22px}
+  .btn{width:88px;height:88px;border-radius:44px;display:grid;place-items:center;font-size:56px;font-weight:700;line-height:1;position:relative}
+  .btn.minus{background:#f1f5f9;color:#94a3b8}
+  .btn.plus{background:var(--navy);color:#fff}
+  .ring{position:absolute;inset:-6px;border-radius:50%;border:6px solid var(--navy);opacity:0}
+  .qv{width:64px;height:66px;overflow:hidden;text-align:center;font-size:54px;font-weight:800;position:relative}
+  .qv span{position:absolute;left:0;right:0;top:0}
+  .total{position:absolute;left:44px;right:44px;bottom:170px;display:flex;justify-content:space-between;align-items:baseline}
+  .total .t1{font-size:46px;font-weight:700;color:var(--ink2)}
+  .total .t2{font-size:68px;font-weight:800;color:var(--ink)}
+  .send{position:absolute;left:44px;right:44px;bottom:40px;height:108px;border-radius:28px;background:var(--green);
+        color:#06281d;font-size:46px;font-weight:800;display:grid;place-items:center}
+
+  /* Reçu */
+  #vReceipt{background:#eef2f6}
+  .bubble{position:absolute;left:40px;right:40px;top:40px;background:#fff;border-radius:32px;padding:40px 44px 28px;
+          box-shadow:0 2px 0 rgba(15,23,42,.06)}
+  .bubble .r{font-size:46px;font-weight:600;line-height:1.38;white-space:nowrap}
+  .bubble .r.b{font-weight:800}
+  .bubble .r.g{height:24px}
+  .bubble .meta{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:40px;font-weight:700;color:var(--ink2);margin-top:6px}
+  .ticks{width:64px;height:40px}
+
+  /* Liste / statut */
+  #vList{background:#f8fafc}
+  .card{position:absolute;left:40px;right:40px;top:200px;background:#fff;border-radius:32px;padding:40px 44px;border:3px solid #e2e8f0}
+  .card .a{font-size:50px;font-weight:800}
+  .card .b{font-size:42px;font-weight:600;color:var(--ink2);margin-top:10px}
+  .chip{display:inline-block;margin-top:30px;height:76px;padding:0 36px;border-radius:38px;font-size:42px;font-weight:800;
+        line-height:76px;position:relative;overflow:hidden;min-width:300px;text-align:center}
+  .chip .c1{background:#fef3c7;color:#78350f}
+  .chip .c2{background:#d1fae5;color:#064e3b}
+  .chip span{position:absolute;inset:0}
+  .toast{position:absolute;left:40px;right:40px;top:560px;background:#fff;border-radius:32px;padding:36px 40px;border:3px solid #a7f3d0}
+  .toast .k{font-size:40px;font-weight:700;color:#065f46}
+  .toast .m{font-size:46px;font-weight:700;margin-top:10px;line-height:1.25}
+
+  /* Fin */
+  #end{position:absolute;left:0;right:0;top:560px;text-align:center}
+  #end svg{width:300px;height:300px}
+  #end .t{font-family:var(--title);font-weight:800;font-size:104px;letter-spacing:-0.03em;line-height:1;margin-top:56px;overflow:hidden;padding-bottom:8px}
+  #end .t span{display:inline-block}
+  #end .s{font-size:48px;font-weight:700;color:var(--ink2);margin-top:28px;line-height:1.35}
+  #demo{position:absolute;left:0;right:0;top:1420px;text-align:center;font-size:40px;font-weight:600;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- Légendes -->
+  <div class="cap" id="cap1" data-qa><span class="l"><span>Un ticket papier,</span></span><span class="l"><span class="acc">ça se perd.</span></span></div>
+  <div class="cap" id="cap2" data-qa><span class="l"><span><span class="num">1.</span> Touchez</span></span><span class="l"><span>les articles.</span></span></div>
+  <div class="cap" id="cap3" data-qa><span class="l"><span><span class="num">2.</span> Le reçu part</span></span><span class="l"><span>sur WhatsApp.</span></span></div>
+  <div class="cap" id="cap4" data-qa><span class="l"><span><span class="num">3.</span> Linge prêt :</span></span><span class="l"><span>client prévenu.</span></span></div>
+
+  <!-- Ticket -->
+  <div id="ticket" data-qa>
+    <h3>DÉPÔT N° 0147</h3>
+    <p>2 chemises</p>
+    <p>1 pantalon</p>
+    <p>1 boubou</p>
+    <p class="blank">Total : ……</p>
+    <p class="blank">Retrait : ……</p>
+  </div>
+
+  <!-- Téléphone -->
+  <div id="phone" data-qa>
+    <div class="view" id="vForm">
+      <div class="hdr"><img src="../icon.svg" alt=""><b>Nouveau dépôt</b></div>
+      <div class="row"><div><div class="n">Chemise</div><div class="p">500 FCFA</div></div>
+        <div class="qty"><div class="btn minus">−</div><div class="qv" id="q0"><span>0</span></div><div class="btn plus" id="b0">+<i class="ring"></i></div></div></div>
+      <div class="row"><div><div class="n">Pantalon</div><div class="p">600 FCFA</div></div>
+        <div class="qty"><div class="btn minus">−</div><div class="qv" id="q1"><span>0</span></div><div class="btn plus" id="b1">+<i class="ring"></i></div></div></div>
+      <div class="row"><div><div class="n">Boubou</div><div class="p">1 500 FCFA</div></div>
+        <div class="qty"><div class="btn minus">−</div><div class="qv" id="q2"><span>0</span></div><div class="btn plus" id="b2">+<i class="ring"></i></div></div></div>
+      <div class="total"><span class="t1">Total</span><span class="t2" id="tot">0 FCFA</span></div>
+      <div class="send" id="send">Enregistrer et envoyer</div>
+    </div>
+
+    <div class="view" id="vReceipt">
+      <div class="bubble">
+        <div class="r b">DEKROU PRESSING</div>
+        <div class="r">Reçu de dépôt N° 0147</div>
+        <div class="r g"></div>
+        <div class="r">• 2 × Chemise : 1 000 FCFA</div>
+        <div class="r">• 1 × Pantalon : 600 FCFA</div>
+        <div class="r">• 1 × Boubou : 1 500 FCFA</div>
+        <div class="r g"></div>
+        <div class="r">Total : 3 100 FCFA</div>
+        <div class="r">Avance : 1 000 FCFA</div>
+        <div class="r b">Reste à payer : 2 100 FCFA</div>
+        <div class="meta"><span>Envoyé</span>
+          <svg class="ticks" viewBox="0 0 64 40"><path id="tk1" d="M4 22l10 10L34 8" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path id="tk2" d="M26 30l2 2L50 8" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="vList">
+      <div class="hdr"><img src="../icon.svg" alt=""><b>Dépôts</b></div>
+      <div class="card">
+        <div class="a">N° 0147 · A. Yao</div>
+        <div class="b">4 articles · 2 100 FCFA à payer</div>
+        <div class="chip"><span class="c1" id="chipA">À traiter</span><span class="c2" id="chipB">Prêt</span></div>
+      </div>
+      <div class="toast" id="toast">
+        <div class="k">Message envoyé au client</div>
+        <div class="m">« Votre linge est prêt chez DEKROU PRESSING. »</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fin -->
+  <div id="end">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect id="eBg" width="64" height="64" rx="16" fill="#1e3a8a"/>
+      <path id="eShirt" d="M22 13 11 20l5 10 7-3v24h18V27l7 3 5-10-11-7c-1 4-5 7-10 7s-9-3-10-7Z" fill="#fff"/>
+      <g id="eCheck"><circle cx="47" cy="47" r="10" fill="#10b981" stroke="#1e3a8a" stroke-width="3"/>
+      <path id="eTick" d="m42.5 47 3.2 3.2 5.3-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>
+    <div class="t"><span>DEKROU PRESSING</span></div>
+    <div class="s" id="eS1">Fonctionne sans internet.</div>
+    <div class="s" id="eS2">Essai gratuit : 30 dépôts.</div>
+  </div>
+  <div id="demo">Données de démonstration</div>
+</div>
+
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="node_modules/gsap/dist/CustomEase.min.js"></script>
+<script src="film.js"></script>
+</body>
+</html>

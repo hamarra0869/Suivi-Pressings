@@ -1,0 +1,82 @@
+[
+ {
+  "frame": 0,
+  "sfx": "foley-paper-slide",
+  "gainDb": -2
+ },
+ {
+  "frame": 21,
+  "sfx": "pop-small-in",
+  "gainDb": 0
+ },
+ {
+  "frame": 65,
+  "sfx": "whoosh-medium-soft",
+  "gainDb": -2
+ },
+ {
+  "frame": 78,
+  "sfx": "pop-small-in",
+  "gainDb": 0
+ },
+ {
+  "frame": 100,
+  "sfx": "click-button-medium",
+  "gainDb": 2
+ },
+ {
+  "frame": 115,
+  "sfx": "click-button-medium",
+  "gainDb": 2
+ },
+ {
+  "frame": 130,
+  "sfx": "click-button-medium",
+  "gainDb": 2
+ },
+ {
+  "frame": 145,
+  "sfx": "click-button-medium",
+  "gainDb": 2
+ },
+ {
+  "frame": 168,
+  "sfx": "click-button-medium",
+  "gainDb": 2
+ },
+ {
+  "frame": 185,
+  "sfx": "whoosh-medium-soft",
+  "gainDb": -4
+ },
+ {
+  "frame": 229,
+  "sfx": "notification-message-out-clear",
+  "gainDb": -2
+ },
+ {
+  "frame": 293,
+  "sfx": "whoosh-medium-soft",
+  "gainDb": -4
+ },
+ {
+  "frame": 315,
+  "sfx": "tone-step-2",
+  "gainDb": 0
+ },
+ {
+  "frame": 327,
+  "sfx": "notification-success-clear",
+  "gainDb": -3
+ },
+ {
+  "frame": 383,
+  "sfx": "whoosh-medium-soft",
+  "gainDb": -6
+ },
+ {
+  "frame": 396,
+  "sfx": "sting-warm-short",
+  "gainDb": -2
+ }
+]

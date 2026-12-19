@@ -1,0 +1,199 @@
+{
+ "foley-paper-slide": {
+  "duration": 0.492,
+  "sync": {
+   "at": 0.006,
+   "meets": "action-start",
+   "how": "Start it with the move; its level follows a natural speed curve (fastest in the middle), so it suits an ease-in-out move of about the same length."
+  },
+  "timing": {
+   "audible_start": 0.006,
+   "onset": 0.038,
+   "peak": 0.254,
+   "body_end": 0.458,
+   "audible_end": 0.481
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -17.6,
+   "tier": "slide"
+  },
+  "under_voiceover_db": -2,
+  "fits_seconds": [
+   0.4,
+   0.5
+  ]
+ },
+ "props-scissors": {
+  "duration": 0.19,
+  "sync": {
+   "at": 0.158,
+   "meets": "instant",
+   "how": "Sync point on the frame it happens; for a gesture, start it with the move."
+  },
+  "timing": {
+   "audible_start": 0.004,
+   "onset": 0.06,
+   "peak": 0.158,
+   "body_end": 0.175,
+   "audible_end": 0.186
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -10.6,
+   "tier": "scissors"
+  },
+  "under_voiceover_db": -3
+ },
+ "whoosh-medium-soft": {
+  "duration": 0.543,
+  "sync": {
+   "at": 0.229,
+   "meets": "move-peak",
+   "how": "Ease-in-out: put the sync point at the middle of the move. Ease-out (fast start, slowing to a stop): about a quarter of the way in. Ease-in (slow start, fast exit): about three quarters of the way in."
+  },
+  "timing": {
+   "audible_start": 0.02,
+   "onset": 0.1,
+   "peak": 0.229,
+   "body_end": 0.375,
+   "audible_end": 0.506
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -15.2,
+   "tier": "soft"
+  },
+  "under_voiceover_db": -2,
+  "fits_seconds": [
+   0.28,
+   0.81
+  ]
+ },
+ "click-button-medium": {
+  "duration": 0.017,
+  "sync": {
+   "at": 0.009,
+   "meets": "instant",
+   "how": "Put the sync point on the frame the press lands."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.009,
+   "body_end": 0.014,
+   "audible_end": 0.017
+  },
+  "level": {
+   "lufs": -27,
+   "true_peak_dbtp": -9,
+   "tier": "medium"
+  },
+  "under_voiceover_db": -1
+ },
+ "pop-small-in": {
+  "duration": 0.04,
+  "sync": {
+   "at": 0.01,
+   "meets": "instant",
+   "how": "Put the sync point where the element reaches full size (pop in, bubble) or where it vanishes (pop out). For a scale-up with overshoot, the sync point at the peak of the overshoot."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.01,
+   "body_end": 0.025,
+   "audible_end": 0.038
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -7.6,
+   "tier": "small"
+  },
+  "under_voiceover_db": -2
+ },
+ "notification-message-out-clear": {
+  "duration": 0.568,
+  "sync": {
+   "at": 0.052,
+   "meets": "instant",
+   "how": "Sync point on the frame the notification, tick or message appears."
+  },
+  "timing": {
+   "audible_start": 0.003,
+   "onset": 0.052,
+   "peak": 0.066,
+   "body_end": 0.3,
+   "audible_end": 0.522
+  },
+  "level": {
+   "lufs": -21,
+   "true_peak_dbtp": -17,
+   "tier": "clear"
+  },
+  "under_voiceover_db": -3
+ },
+ "tone-step-2": {
+  "duration": 0.445,
+  "sync": {
+   "at": 0,
+   "meets": "instant",
+   "how": "Sync point on the frame each item appears; use the steps in order."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.227,
+   "audible_end": 0.406
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -19.9,
+   "tier": "step"
+  },
+  "under_voiceover_db": -2
+ },
+ "notification-success-clear": {
+  "duration": 0.606,
+  "sync": {
+   "at": 0,
+   "meets": "instant",
+   "how": "Sync point on the frame the notification, tick or message appears."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.076,
+   "body_end": 0.35,
+   "audible_end": 0.559
+  },
+  "level": {
+   "lufs": -21,
+   "true_peak_dbtp": -15.4,
+   "tier": "clear"
+  },
+  "under_voiceover_db": -3
+ },
+ "sting-warm-short": {
+  "duration": 1.672,
+  "sync": {
+   "at": 0.107,
+   "meets": "instant",
+   "how": "Put the sync point (the hit) on the frame the logo appears or lands: start = that frame − sync.at. In a long sting the hit comes about a second in, after a lead-in, so the sound starts before the logo does."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.107,
+   "body_end": 0.809,
+   "audible_end": 1.517
+  },
+  "level": {
+   "lufs": -23,
+   "true_peak_dbtp": -16,
+   "tier": "warm"
+  },
+  "under_voiceover_db": -6
+ }
+}
