@@ -38,6 +38,8 @@ PHOTOS = {
     "diner":       ("2024/07/RESTAURATION-DINER-GALA-PERSONALISE.jpg", (420, 0, 1876, 1536)),
     # version courte buffet : centre de la table seulement (convives, mains et nageur hors cadre)
     "table-buffet": ("2024/07/CORPORATE-BREAKFAST.jpg", (865, 690, 1415, 1270)),
+    # film S10 : haut des deux verres seulement (mains et silhouettes floues hors cadre)
+    "cocktails":   ("2024/07/RESTAURATION-COCKTAILS-GOURMANDS.jpg", (640, 0, 1437, 840)),
     "s-paillote":  ("2024/07/EVENEMENTIEL-PAILLOTE-01.jpg", (120, 0, 768, 683)),
     "s-bandama":   ("2024/07/EVENEMENTIEL-BANDAMA-01.jpg", (420, 0, 1876, 1536)),
     "s-comoe":     ("2024/07/EVENEMENTIEL-COMOE-01.jpg", (700, 0, 2156, 1536)),

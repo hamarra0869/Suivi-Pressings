@@ -350,5 +350,93 @@
    "tier": "clap soft"
   },
   "under_voiceover_db": -1
+ },
+ "foley-glass-touch": {
+  "duration": 0.47,
+  "sync": {
+   "at": 0.011,
+   "meets": "instant",
+   "how": "Sync point on the frame of contact."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.215,
+   "audible_end": 0.425
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -17.8,
+   "tier": "touch"
+  },
+  "under_voiceover_db": -2
+ },
+ "transform-fill": {
+  "duration": 1.218,
+  "sync": {
+   "at": 0.003,
+   "meets": "action-start",
+   "how": "Start it with the change and match its length; it follows the change's progress from start to end."
+  },
+  "timing": {
+   "audible_start": 0.003,
+   "onset": 0.025,
+   "peak": 0.65,
+   "body_end": 1.182,
+   "audible_end": 1.208
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -15.9,
+   "tier": "fill"
+  },
+  "under_voiceover_db": -3,
+  "fits_seconds": [
+   0.94,
+   1.47
+  ]
+ },
+ "props-splash": {
+  "duration": 0.673,
+  "sync": {
+   "at": 0.013,
+   "meets": "instant",
+   "how": "Sync point on the frame it happens; for a gesture, start it with the move."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.013,
+   "body_end": 0.643,
+   "audible_end": 0.66
+  },
+  "level": {
+   "lufs": -23,
+   "true_peak_dbtp": -12.9,
+   "tier": "splash"
+  },
+  "under_voiceover_db": -3
+ },
+ "pop-medium-bubble": {
+  "duration": 0.126,
+  "sync": {
+   "at": 0.011,
+   "meets": "instant",
+   "how": "Put the sync point where the element reaches full size (pop in, bubble) or where it vanishes (pop out). For a scale-up with overshoot, the sync point at the peak of the overshoot."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.011,
+   "body_end": 0.077,
+   "audible_end": 0.119
+  },
+  "level": {
+   "lufs": -22.5,
+   "true_peak_dbtp": -10.9,
+   "tier": "medium"
+  },
+  "under_voiceover_db": -2
  }
 }

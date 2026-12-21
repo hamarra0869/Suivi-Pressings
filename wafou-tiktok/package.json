@@ -2,7 +2,7 @@
   "name": "wafou-tiktok",
   "version": "1.0.0",
   "private": true,
-  "description": "Films motion design verticaux 9:16 (1080x1920, 60 i/s) pour Le Wafou, Abidjan : film principal 27 s et version courte buffet 15 s. HTML + GSAP, rendu image par image avec Chromium, encodage FFmpeg.",
+  "description": "Films motion design verticaux 9:16 pour Le Wafou, Abidjan : film principal 27 s, version buffet 15 s, film S10 « Le son d'abord » 15 s. HTML + GSAP, rendu image par image avec Chromium, encodage FFmpeg.",
   "scripts": {
     "preview": "http-server . -p 8080 -c-1 -o /src/index.html?preview",
     "check": "node scripts/check.mjs",
@@ -10,7 +10,10 @@
     "render:draft": "node scripts/render.mjs --draft",
     "preview:buffet": "http-server . -p 8080 -c-1 -o /src/buffet.html?preview",
     "check:buffet": "node scripts/check.mjs --film=buffet",
-    "render:buffet": "node scripts/render.mjs --film=buffet"
+    "render:buffet": "node scripts/render.mjs --film=buffet",
+    "preview:s10": "http-server . -p 8080 -c-1 -o /src/s10.html?preview",
+    "check:s10": "node scripts/check.mjs --film=s10",
+    "render:s10": "node scripts/render.mjs --film=s10"
   },
   "dependencies": {
     "gsap": "3.15.1"

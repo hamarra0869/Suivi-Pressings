@@ -51,6 +51,14 @@ window.WAFOU = {
     },
   },
 
+  // Film S10 « Le son d'abord » (src/s10.html), d'après le prompt S10 du doc « 10 prompts TikTok motion design » :
+  // gros plans sonores enchaînés sans coupe, 3 mots au plus par écran, aucune voix, dernière image = première image.
+  s10: {
+    fps: 30,
+    duration: 15,
+    cta: 'Réservez sur lewafou.com',
+  },
+
   // Démo non commandée : mention « DÉMO » visible. Passer à false pour un film commandé.
   demoBadge: true,
 };

@@ -53,6 +53,28 @@ npm run check:buffet     # contrôle
 npm run render:buffet    # -> out/le-wafou_buffet_9x16.mp4
 ```
 
+## Film S10 « Le son d'abord » (15 s, 30 i/s, sans voix)
+
+`src/s10.html` · prompt S10 du doc « 10 prompts TikTok motion design », idée « Trois sons, une arche ». Gros plans sonores enchaînés sans coupe ; chaque plan s'ouvre par une arche au liseré ocre, la couleur des portes en banco des façades. 3 mots au plus par écran. La dernière image est la première : la vidéo boucle sans couture, son compris.
+
+| Temps | Image | Texte | Son |
+|---|---|---|---|
+| 0–3,5 s | Crevettes en très gros plan, déjà en recul à l'image 0 | LA CARTE · *Grésille* | grésillement dès l'image 0 |
+| 3,25–6,75 s | Haut des cocktails (tranche d'orange, ombrelle) | LES COCKTAILS · *Tinte* | glaçons 0,45 s avant l'arche, verre qui tinte |
+| 6,5–9,5 s | Piscine et pont blanc, depuis l'eau | LA PISCINE · *Clapote* | clapotis, petite éclaboussure |
+| 9,25–10,9 s | Façade ocre, depuis une porte en arche | LE WAFOU · *Abidjan* | ambiance de jardin seule |
+| 10,9–11,3 s | Arche vers le bloc or | — | **silence total 0,4 s** |
+| 11,3–14,25 s | Logo, bouton | RÉSERVEZ SUR LEWAFOU.COM | impact, clic, reflet |
+| 14,25–15 s | L'arche ramène les crevettes, état exact de l'image 0 | — | le grésillement revient (boucle) |
+
+Sons : ambiance, grésillement, glaçons et clapotis générés avec ElevenLabs (`eleven_text_to_sound_v3`), dans `assets/sons-generes/` (hors git) ; verre, éclaboussure, impact et clic viennent de la bibliothèque CC0. Mixage −16,8 LUFS.
+
+```bash
+npm run preview:s10   # la lecture boucle comme sur TikTok
+npm run check:s10
+npm run render:s10    # -> out/le-wafou_s10_9x16.mp4
+```
+
 ## Fichiers
 
 ```
@@ -62,6 +84,7 @@ wafou-tiktok/
 ├── assets/
 │   ├── photos/             photos et logo du site (créés par prepare_photos.py, hors git)
 │   ├── voix/               voix off ElevenLabs voix-brute.mp3, voix-buffet.mp3 (hors git)
+│   ├── sons-generes/       bruitages ElevenLabs du film S10 (hors git)
 │   ├── polices/            Allison, Inter (TTF, licence OFL.txt) + fonts.css
 │   └── sons/               16 bruitages CC0 (WAV 48 kHz) + sons.json (points de synchro)
 ├── src/
@@ -73,6 +96,7 @@ wafou-tiktok/
 │   ├── commun.js           partagé : ressort, sous-titres mot à mot, titres ajustés, volets, motif
 │   ├── buffet.html/.css/.js version courte « Buffet du dimanche » (15 s)
 │   ├── voix-buffet.js      voix et sous-titres de la version buffet
+│   ├── s10.html/.css/.js   film S10 « Le son d'abord » (15 s, 30 i/s, boucle)
 │   └── film.js             plans photo, timeline GSAP, sous-titres, courbes ressort, panoramiques, bruitages
 └── scripts/
     ├── prepare_photos.py   téléchargement et recadrage des photos du site

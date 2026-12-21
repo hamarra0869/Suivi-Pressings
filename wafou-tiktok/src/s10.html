@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Wafou · S10 « Le son d'abord » · TikTok 9:16</title>
+<link rel="stylesheet" href="../assets/polices/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="s10.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <!-- Plans 1 à 4 (et retour du plan 1 pour la boucle) : page au style du site -->
+  <section id="page" class="layer">
+    <div id="frame"><div id="inner">
+      <div class="scene" id="s1"></div>
+      <div class="scene" id="s2"></div>
+      <div class="scene" id="s3"></div>
+      <div class="scene" id="s4"></div>
+    </div></div>
+    <div id="band">
+      <div class="cap txt" data-s="1"><span>LA CARTE</span></div>
+      <div class="cap txt" data-s="2"><span>LES COCKTAILS</span></div>
+      <div class="cap txt" data-s="3"><span>LA PISCINE</span></div>
+      <div class="cap txt" data-s="4"><span>LE WAFOU</span></div>
+    </div>
+    <div id="body">
+      <div class="blk" data-s="1"><div class="script txt">Grésille</div></div>
+      <div class="blk" data-s="2"><div class="script txt">Tinte</div></div>
+      <div class="blk" data-s="3"><div class="script txt">Clapote</div></div>
+      <div class="blk" data-s="4"><div class="script txt">Abidjan</div></div>
+    </div>
+  </section>
+
+  <!-- Fin : bloc « Réservation » du site, 3 mots -->
+  <section id="cta" class="layer">
+    <svg class="pattern" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true"></svg>
+    <div id="cta-in">
+      <div id="card"><img id="logo" src="../assets/photos/logo.png" alt="Le Wafou Hotel"></div>
+      <div id="btn"><span id="btn-label" class="txt"></span><i id="btn-shine"></i></div>
+    </div>
+  </section>
+
+  <svg id="overlay" viewBox="0 0 1080 1920" width="1080" height="1920">
+    <defs><clipPath id="ic"><rect x="82" y="202" width="916" height="966"/></clipPath></defs>
+    <path id="archline" fill="none" stroke-width="10" stroke-linecap="round"/>
+  </svg>
+  <div id="demo" class="txt">DÉMO</div>
+  <div id="guides"></div>
+</div>
+</div>
+
+<div id="controls">
+  <button id="play">▶︎</button>
+  <input id="scrub" type="range" min="0" max="449" value="0">
+  <span id="time">0.00 s</span>
+  <label><input type="checkbox" id="showSafe" checked> zones TikTok</label>
+</div>
+
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="config.js"></script>
+<script src="commun.js"></script>
+<script src="scenes.js"></script>
+<script src="s10.js"></script>
+</body>
+</html>

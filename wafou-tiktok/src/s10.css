@@ -1,0 +1,8 @@
+/* Film S10 « Le son d'abord » : écarts avec styles.css */
+#page{z-index:1}
+#page.loop{z-index:3}
+#cta{z-index:2}
+#overlay,#demo{z-index:4}
+/* bloc Réservation sans titre script : carte et bouton recentrés */
+#card{top:500px}
+#btn{top:1180px}
