@@ -1,0 +1,136 @@
+/* Kokodjimono · le cahier d'enquête. Cahier d'écolier (réglure Seyès) posé sur un bureau, nature morte stricte. */
+:root{
+  --paper:#F4EFE3; --ink:#1B2B4F; --graphite:#3A3F48; --red:#7A2A20; --margin:#D46A5E;
+  --kraft:#C49A6C; --chip:#EBC46E;
+  --t1:#B5562B; --t2:#D9A441; --t3:#4E6B3A; --t4:#2F5D8A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#111;overflow:hidden}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;transform-origin:50% 50%;background:#3E2B20}
+body.render #ui,body.render #guides{display:none}
+body.render #viewport{position:static;display:block}
+
+/* bureau : bois sombre veiné */
+#desk{position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(94deg, rgba(255,255,255,.035) 0 3px, transparent 3px 19px),
+    repeating-linear-gradient(88deg, rgba(0,0,0,.08) 0 2px, transparent 2px 47px),
+    linear-gradient(180deg,#4A3426,#3A281D)}
+
+#book{position:absolute;left:60px;top:100px;width:920px;height:1740px;perspective:2600px;perspective-origin:0 50%}
+#book::before{content:"";position:absolute;left:-22px;top:-6px;bottom:-6px;width:40px;border-radius:6px;background:#2B211B;box-shadow:inset -6px 0 0 #1F1813}
+#tabs{position:absolute;left:900px;top:0;width:80px;height:100%}
+.tab{position:absolute;left:0;width:72px;height:130px;border-radius:0 14px 14px 0;box-shadow:inset 8px 0 0 rgba(0,0,0,.14)}
+.tab.t1{top:190px;background:var(--t1)} .tab.t2{top:340px;background:var(--t2)}
+.tab.t3{top:490px;background:var(--t3)} .tab.t4{top:640px;background:var(--t4)}
+
+.page{position:absolute;inset:0;transform-origin:0 50%;backface-visibility:hidden;border-radius:4px 14px 14px 4px;overflow:hidden;
+  box-shadow:0 2px 0 rgba(0,0,0,.25),0 30px 60px rgba(0,0,0,.35)}
+.seyes{background-color:var(--paper);
+  background-image:
+    linear-gradient(90deg, transparent 0 0),
+    repeating-linear-gradient(180deg, transparent 0 94px, rgba(80,110,175,.42) 94px 96px),
+    repeating-linear-gradient(180deg, transparent 0 23px, rgba(80,110,175,.16) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 95px, rgba(80,110,175,.12) 95px 96px);
+  background-position:0 10px}
+.marge{position:absolute;left:66px;top:0;bottom:0;width:3px;background:var(--margin);opacity:.8}
+
+.head{position:absolute;left:90px;top:80px;width:770px}
+.kicker{font:600 40px/48px 'lexend';color:var(--ink);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:16px}
+.kicker.red{color:var(--red)}
+.dot{display:inline-block;width:34px;height:34px;border-radius:8px;flex:none}
+.dot.t1{background:var(--t1)} .dot.t2{background:var(--t2)} .dot.t3{background:var(--t3)} .dot.t4{background:var(--t4)}
+.title{font:800 120px/128px 'bricolage-grotesque';color:var(--ink);letter-spacing:-.02em;margin-top:12px;white-space:nowrap}
+.sub{font:400 42px/52px 'lexend';color:var(--graphite);margin-top:10px}
+.pencil{font-style:normal;color:var(--graphite);font-weight:400}
+
+/* cases à cocher */
+.check{position:absolute;left:90px;width:770px;list-style:none}
+.check li{display:flex;align-items:flex-start;gap:22px;min-height:124px;font:600 44px/56px 'lexend';color:var(--ink)}
+.check.small li{min-height:112px;font-size:42px}
+.check.q li{font-size:42px;min-height:116px}
+.box{flex:none;width:44px;height:44px;margin-top:6px;border:4px solid var(--ink);border-radius:6px;position:relative}
+.box::after{content:"";position:absolute;left:8px;top:-6px;width:16px;height:30px;border:solid var(--ink);border-width:0 6px 6px 0;transform:rotate(40deg) scale(var(--tick,0));transform-origin:50% 60%}
+
+/* dessins au trait */
+svg.draw path,svg.draw rect,svg.draw circle,svg.draw ellipse{stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill-opacity:var(--fill,0)}
+svg.draw path:not([fill]){fill:none}
+
+/* couverture */
+#cover{background-color:var(--kraft);
+  background-image:repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 9px),repeating-linear-gradient(25deg, rgba(0,0,0,.05) 0 1px, transparent 1px 13px)}
+.label{position:absolute;left:50px;top:420px;width:780px;padding:46px 50px 40px;background:#FFFDF6;border-radius:26px;
+  box-shadow:inset 0 0 0 8px #FFFDF6,inset 0 0 0 12px var(--t4),0 6px 0 rgba(0,0,0,.12)}
+.label h1{font:800 138px/150px 'bricolage-grotesque';color:var(--ink);letter-spacing:-.03em;margin:14px 0 6px;white-space:nowrap}
+.lsub{font:600 50px/62px 'lexend';color:var(--ink);margin-bottom:22px}
+.lline{font:400 42px/54px 'lexend';color:var(--ink);padding:14px 0;border-top:3px solid rgba(47,93,138,.35);display:flex;align-items:flex-end;gap:14px}
+.blank{flex:1;height:0;border-bottom:4px dotted var(--graphite);margin-bottom:10px;min-width:160px}
+
+/* sommaire */
+.toc{position:absolute;left:90px;top:400px;width:770px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;height:160px;border-bottom:3px dashed rgba(27,43,79,.25)}
+.toc b{font:800 92px/1 'bricolage-grotesque';color:var(--ink);width:70px}
+.toc span{font:600 56px/1.1 'lexend';color:var(--ink);flex:1}
+.toc em{font:400 42px/1 'lexend'}
+.toc .dot{width:22px;height:96px;border-radius:6px}
+.defn{position:absolute;left:90px;top:1110px;width:740px;font:400 42px/60px 'lexend'}
+
+/* chapitre 1 : schéma de localisation (pas une carte) */
+#schema{position:absolute;left:90px;top:400px;width:760px;height:458px}
+.sch{position:absolute;font:600 40px/48px 'lexend';color:var(--ink)}
+.sch.strong{font:800 46px/52px 'bricolage-grotesque'}
+#sch-1{left:120px;top:420px} #sch-2{left:172px;top:502px} #sch-3{left:250px;top:752px} #sch-4{left:404px;top:628px} #sch-5{left:470px;top:752px;font-weight:400}
+#l1{top:900px}
+
+/* chapitre 2 : arbre vide */
+#arbre{position:absolute;left:90px;top:400px;width:760px;height:322px}
+.arbre-l{position:absolute;left:334px;top:428px;width:273px;text-align:center;font:600 42px/52px 'lexend';color:var(--ink)}
+.arbre-q{position:absolute;top:604px;width:80px;text-align:center;font:800 64px/72px 'bricolage-grotesque'}
+#q2{top:770px}
+#rond{position:absolute;left:0;top:0;width:760px;height:110px;overflow:visible}
+#rond path{fill:none;stroke:var(--margin);stroke-width:6;stroke-linecap:round}
+.stamp{position:absolute;left:560px;top:1250px;font:800 44px/56px 'bricolage-grotesque';color:var(--red);border:5px solid var(--red);border-radius:12px;padding:0 16px;transform:rotate(-7deg)}
+
+/* chapitre 3 : fiches scotchées */
+.cards{position:absolute;left:90px;top:400px;width:770px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.card{position:relative;height:470px;background:#FFFDF6;border-radius:10px;padding:36px 26px 0;box-shadow:0 4px 0 rgba(0,0,0,.08),0 14px 24px rgba(0,0,0,.10)}
+.card svg{display:block;width:300px;height:165px;margin:0 auto 14px}
+.cl{font:600 44px/54px 'lexend';color:var(--ink)}
+.cq{font:400 40px/50px 'lexend';margin-top:10px}
+.tape{position:absolute;left:50%;top:-18px;width:150px;height:44px;margin-left:-75px;background:rgba(236,214,160,.82);transform:rotate(-3deg)}
+
+/* chapitre 4 : cultures */
+.rowlab{position:absolute;left:90px;font:600 40px/48px 'lexend';color:var(--ink);text-transform:uppercase;letter-spacing:.05em}
+#lab-viv{top:396px} #lab-rente{top:690px}
+.crops{position:absolute;left:90px;width:770px;display:flex;justify-content:space-between}
+.crops.two{justify-content:flex-start;gap:30px}
+#crops1{top:450px} #crops2{top:744px}
+.crops figure{width:240px;text-align:center}
+.crops svg{width:200px;height:150px;display:block;margin:0 auto}
+.crops figcaption{font:600 42px/52px 'lexend';color:var(--ink)}
+#eco-list{top:1030px}
+
+/* fin */
+#fin-title{margin-top:12px} #fin-title2{margin-top:-6px}
+#fin-sub{font-weight:600;color:var(--ink)}
+#fin-list{top:580px}
+.sign{position:absolute;left:90px;top:1150px;width:700px;display:flex;align-items:flex-end;gap:16px;font:400 42px/52px 'lexend'}
+
+/* crayon */
+#pencil{position:absolute;left:0;top:0;transform-origin:0 50%;filter:drop-shadow(10px 14px 6px rgba(0,0,0,.28))}
+
+/* sous-titres mot à mot */
+#subs{position:absolute;left:100px;top:1510px;width:800px;height:200px;pointer-events:none}
+.pg{position:absolute;left:0;top:0;width:800px;text-align:center;font:600 58px/82px 'lexend';color:var(--ink);visibility:hidden}
+.tk{position:relative;display:inline-block;white-space:nowrap}
+.tk.hl{padding:0 .16em;margin:0 -.04em}
+.tk .bg{position:absolute;left:0;right:0;top:8px;bottom:6px;border-radius:12px;background:var(--chip);transform-origin:0 50%;transform:scaleX(0)}
+.tk .tx{position:relative}
+
+/* aperçu */
+#guides{position:absolute;inset:0;pointer-events:none;display:none}
+#guides.on{display:block}
+#guides .g{position:absolute;outline:3px dashed rgba(255,0,80,.8)}
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#222;color:#eee;font:14px sans-serif;z-index:9}
+#ui input[type=range]{flex:1}

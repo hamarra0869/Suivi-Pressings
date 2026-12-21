@@ -1,0 +1,257 @@
+{
+ "props-page-turn": {
+  "duration": 0.54,
+  "sync": {
+   "at": 0,
+   "meets": "action-start",
+   "how": "Sync point on the frame it happens; for a gesture, start it with the move."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0.003,
+   "peak": 0.431,
+   "body_end": 0.484,
+   "audible_end": 0.523
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -12.4,
+   "tier": "page-turn"
+  },
+  "under_voiceover_db": -3,
+  "fits_seconds": [
+   0.42,
+   0.57
+  ]
+ },
+ "writing-pencil-write": {
+  "duration": 1.191,
+  "sync": {
+   "at": 0,
+   "meets": "action-start",
+   "how": "Start it as the line starts to draw; trim or fade to the length of the stroke."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.313,
+   "body_end": 1.178,
+   "audible_end": 1.187
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -14.9,
+   "tier": "pencil"
+  },
+  "under_voiceover_db": -1,
+  "fits_seconds": [
+   0.98,
+   1.39
+  ]
+ },
+ "writing-pencil-tick": {
+  "duration": 0.242,
+  "sync": {
+   "at": 0.157,
+   "meets": "instant",
+   "how": "Sync point on the frame the tick's upstroke finishes."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.157,
+   "body_end": 0.229,
+   "audible_end": 0.238
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -16.2,
+   "tier": "pencil"
+  },
+  "under_voiceover_db": -1
+ },
+ "writing-pencil-draw": {
+  "duration": 1.448,
+  "sync": {
+   "at": 0,
+   "meets": "action-start",
+   "how": "Start it as the line starts to draw; trim or fade to the length of the stroke."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.822,
+   "body_end": 1.446,
+   "audible_end": 1.447
+  },
+  "level": {
+   "lufs": -26,
+   "true_peak_dbtp": -17.4,
+   "tier": "pencil"
+  },
+  "under_voiceover_db": -1,
+  "fits_seconds": [
+   1.21,
+   1.7
+  ]
+ },
+ "writing-pen-write": {
+  "duration": 1.328,
+  "sync": {
+   "at": 0,
+   "meets": "action-start",
+   "how": "Start it as the line starts to draw; trim or fade to the length of the stroke."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 1.058,
+   "body_end": 1.32,
+   "audible_end": 1.326
+  },
+  "level": {
+   "lufs": -27,
+   "true_peak_dbtp": -15.9,
+   "tier": "pen"
+  },
+  "under_voiceover_db": -1,
+  "fits_seconds": [
+   1.1,
+   1.55
+  ]
+ },
+ "foley-paper-slide": {
+  "duration": 0.492,
+  "sync": {
+   "at": 0.006,
+   "meets": "action-start",
+   "how": "Start it with the move; its level follows a natural speed curve (fastest in the middle), so it suits an ease-in-out move of about the same length."
+  },
+  "timing": {
+   "audible_start": 0.006,
+   "onset": 0.038,
+   "peak": 0.254,
+   "body_end": 0.458,
+   "audible_end": 0.481
+  },
+  "level": {
+   "lufs": -25,
+   "true_peak_dbtp": -17.6,
+   "tier": "slide"
+  },
+  "under_voiceover_db": -2,
+  "fits_seconds": [
+   0.4,
+   0.5
+  ]
+ },
+ "foley-paper-touch": {
+  "duration": 0.31,
+  "sync": {
+   "at": 0.022,
+   "meets": "instant",
+   "how": "Sync point on the frame of contact."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.022,
+   "body_end": 0.166,
+   "audible_end": 0.272
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -9.9,
+   "tier": "touch"
+  },
+  "under_voiceover_db": -2
+ },
+ "props-book-close": {
+  "duration": 0.204,
+  "sync": {
+   "at": 0.052,
+   "meets": "instant",
+   "how": "Sync point on the frame it happens; for a gesture, start it with the move."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.052,
+   "body_end": 0.117,
+   "audible_end": 0.185
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -9.5,
+   "tier": "book-close"
+  },
+  "under_voiceover_db": -3
+ },
+ "props-tape": {
+  "duration": 0.608,
+  "sync": {
+   "at": 0,
+   "meets": "action-start",
+   "how": "Sync point on the frame it happens; for a gesture, start it with the move."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0.013,
+   "peak": 0.544,
+   "body_end": 0.586,
+   "audible_end": 0.601
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -13.2,
+   "tier": "tape"
+  },
+  "under_voiceover_db": -3,
+  "fits_seconds": [
+   0.51,
+   0.69
+  ]
+ },
+ "foley-card-touch": {
+  "duration": 0.05,
+  "sync": {
+   "at": 0.01,
+   "meets": "instant",
+   "how": "Sync point on the frame of contact."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.01,
+   "body_end": 0.025,
+   "audible_end": 0.043
+  },
+  "level": {
+   "lufs": -24,
+   "true_peak_dbtp": -4.8,
+   "tier": "touch"
+  },
+  "under_voiceover_db": -2
+ },
+ "sting-warm-short": {
+  "duration": 1.672,
+  "sync": {
+   "at": 0.107,
+   "meets": "instant",
+   "how": "Put the sync point (the hit) on the frame the logo appears or lands: start = that frame − sync.at. In a long sting the hit comes about a second in, after a lead-in, so the sound starts before the logo does."
+  },
+  "timing": {
+   "audible_start": 0,
+   "onset": 0,
+   "peak": 0.107,
+   "body_end": 0.809,
+   "audible_end": 1.517
+  },
+  "level": {
+   "lufs": -23,
+   "true_peak_dbtp": -16,
+   "tier": "warm"
+  },
+  "under_voiceover_db": -6
+ }
+}

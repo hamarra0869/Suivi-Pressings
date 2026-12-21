@@ -1,0 +1,15 @@
+{
+  "name": "monographie-kokodjimono",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Film motion design vertical 9:16, 60 s : « Le cahier d'enquête », le plan de la monographie du village de Kokodjimono. HTML + GSAP, rendu image par image avec Chromium, encodage FFmpeg.",
+  "scripts": {
+    "preview": "http-server . -p 8080 -c-1 -o /src/film.html?preview",
+    "check": "node scripts/check.mjs --film=film",
+    "stills": "node scripts/stills.mjs --film=film",
+    "render": "node scripts/render.mjs --film=film",
+    "render:draft": "node scripts/render.mjs --film=film --draft"
+  },
+  "dependencies": { "gsap": "3.15.1" },
+  "devDependencies": { "http-server": "^14.1.1", "playwright": "1.63.0" }
+}
