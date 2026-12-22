@@ -1,0 +1,39 @@
+*{box-sizing:border-box}html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Inter',sans-serif;color:#0f172a;background:#1e3a8a}
+.sc{position:absolute;inset:0;display:none;perspective:1900px;perspective-origin:50% 48%}
+.bg{position:absolute;inset:-60px}
+.ti{position:absolute;left:70px;right:70px;margin:0;font-family:'bricolage-grotesque',sans-serif;font-weight:800;font-size:112px;line-height:1.02;letter-spacing:-.035em;color:#fff;text-align:center}
+.ti.dark{color:#16296b}.ti u{display:block;text-decoration:none;white-space:nowrap}.ti s{display:inline-block;text-decoration:none;white-space:pre}
+.ui{position:absolute;left:0;top:0;width:400px;height:560px;transform-style:preserve-3d}
+.screen{position:absolute;inset:0;border-radius:34px;overflow:hidden;background:#f8fafc;box-shadow:0 0 0 5px #0b1535,0 40px 70px rgba(5,12,40,.45)}
+.bar{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 34px 34px;box-shadow:0 12px 34px rgba(5,12,40,.28)}
+#caret{width:2px;height:22px;background:#1e40af;margin-left:2px}
+.tap{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(15,23,42,.42);border:2px solid #fff}
+.tap i{position:absolute;inset:-2px;border-radius:50%;border:2.500px solid #10b981}
+.fs{position:absolute;width:34px;height:34px;margin:-17px}
+#rail{position:absolute;left:-60px;right:-60px;top:148px;height:20px;border-radius:10px;background:linear-gradient(#f3f6ff,#8b9ccb 60%,#5f73ad)}
+#shirt{position:absolute;left:35px;top:120px;transform-origin:50% 4%;filter:drop-shadow(0 50px 50px rgba(8,18,60,.42))}
+.stub{position:absolute;left:0;top:0;width:210px;height:290px;border-radius:12px;padding:26px 22px;white-space:nowrap;font:800 62px 'bricolage-grotesque';color:#23315f;box-shadow:0 22px 34px rgba(6,14,50,.32)}
+.stub:after{content:"";position:absolute;left:22px;right:22px;top:130px;height:100px;background:repeating-linear-gradient(currentColor 0 7px,transparent 7px 32px);opacity:.28}
+#tag{position:absolute;left:0;top:0;width:400px;height:560px;background:linear-gradient(160deg,#ffe9b8,#f8cf7c);border-radius:34px;box-shadow:0 40px 70px rgba(5,12,40,.4);color:#54360a;text-align:center;font-family:'bricolage-grotesque';font-weight:800;backface-visibility:hidden}
+#tag i{position:absolute;left:170px;top:36px;width:60px;height:60px;border-radius:50%;background:#27418f;box-shadow:0 0 0 13px #d99f3d}
+#tag b{position:absolute;left:0;right:0;top:104px;font-size:80px}#tag strong{position:absolute;left:0;right:0;top:150px;font-size:290px;line-height:1.05}
+#tag span{position:relative;display:block;top:464px;margin:0 auto 20px;width:72%;height:13px;border-radius:8px;background:#54360a;opacity:.3}
+.bub{position:absolute;border-radius:18px;padding:12px 16px;font-size:16.500px;line-height:1.36;box-shadow:0 6px 16px rgba(30,20,5,.17)}
+.bub.out{right:14px;top:92px;width:318px;background:#d9fdd3;border-top-right-radius:4px;transform-origin:100% 0}
+.bub.in{left:14px;background:#fff;border-top-left-radius:4px;transform-origin:0 0;font-weight:600;font-size:21px}
+.w{display:inline-block;white-space:pre}
+#rec p{margin:0}#rec p.g{margin-top:8px}#rec .tk{position:absolute;right:14px;bottom:7px;font-size:15px;font-weight:800;letter-spacing:-5px}
+#typing{top:486px;padding:17px 18px;display:flex;gap:7px}#typing i{width:11px;height:11px;border-radius:50%;background:#64748b}#rep{top:486px}
+#shade{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(transparent,#1a3380 26%)}
+#toast{position:absolute;left:28px;right:28px;bottom:36px;text-align:center;box-shadow:0 16px 34px rgba(5,12,40,.4)}
+#wifi{position:absolute;left:260px;top:400px;width:560px;overflow:visible}
+#logo{position:absolute;left:260px;top:430px;transform-origin:50% 50%}#logo svg{overflow:visible}
+#name{position:absolute;left:0;right:0;top:1050px;text-align:center;font:800 102px/1.1 'bricolage-grotesque';letter-spacing:-.03em;color:#fff;white-space:nowrap}
+#name s{display:inline-block;text-decoration:none;white-space:pre}
+#cta{position:absolute;left:90px;right:90px;top:1370px;height:150px;border-radius:75px;background:#fff;color:#16296b;font:800 54px/150px 'bricolage-grotesque';text-align:center;letter-spacing:-.02em}
+#cv{position:absolute;inset:0;pointer-events:none}
+#demo{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:40px;font-weight:600;color:#fff}
+.font-mono{font-family:'jetbrains-mono',monospace}
+#demo span{display:inline-block;background:#0b1535;border-radius:40px;padding:8px 34px 10px}
+#demo{bottom:26px}
