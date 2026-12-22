@@ -257,6 +257,7 @@
           <button type="button" data-action="import" class="btn-secondary">Restaurer</button>
         </div>
         <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt" class="hidden">
+        <button type="button" id="damagedBtn" data-action="export-damaged" class="btn-danger hidden w-full border border-red-200">Récupérer les fiches abîmées</button>
         <button type="button" id="undoRestoreBtn" data-action="undo-restore" class="btn-secondary hidden w-full text-[14px]">Annuler la dernière restauration</button>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" data-action="export-csv" class="btn-secondary text-[14px]">Tableau Excel</button>
@@ -297,6 +298,17 @@
         <p class="text-[12px] text-slate-500">Efface les fiches actuelles. Une copie est gardée pour pouvoir annuler.</p>
       </div>
       <button type="button" data-action="close-modal" class="btn-secondary w-full">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Fiches illisibles -->
+  <div id="damagedModal" role="dialog" aria-modal="true" aria-labelledby="damagedTitle" class="modal hidden">
+    <div class="modal-panel space-y-4">
+      <h3 id="damagedTitle" class="text-xl font-bold">Des fiches sont illisibles</h3>
+      <p class="text-[14px] text-slate-700">Elles ne sont pas effacées : une copie est gardée sur ce téléphone. Restaurez votre dernière sauvegarde pour retrouver vos fiches.</p>
+      <button type="button" data-action="import" class="btn-primary w-full">Restaurer ma sauvegarde</button>
+      <button type="button" data-action="export-damaged" class="btn-secondary w-full">Envoyer la copie abîmée</button>
+      <button type="button" data-action="close-modal" class="btn-secondary w-full">Plus tard</button>
     </div>
   </div>
 
