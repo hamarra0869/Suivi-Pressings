@@ -11,6 +11,7 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 - Le pressing envoie son **ID appareil** (`DKX-XXXX-XXXX`) depuis ⚙️ → 🔑 Licence.
 - La clé PRO est une signature ECDSA P-256 de cet ID. L'application ne contient que la **clé publique** :
   elle peut vérifier une clé mais pas en fabriquer.
+- `SUPPORT_WHATSAPP` (`app.js`) : numéro qui reçoit les demandes de licence et les avis.
 - Les clés sont créées avec le générateur **privé** (fichier HTML contenant la clé privée),
   qui ne doit **jamais** être ajouté à ce dépôt (protégé par `.gitignore`).
 
@@ -19,6 +20,7 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 - **Réglages → Mes tarifs** : un article par ligne, au format `Chemise : 500`. Les prix d'exemple fournis au départ sont à adapter.
 - Sur l'écran *Nouveau dépôt*, on touche + / − sur chaque article ; le total se calcule seul et reste modifiable (vider le champ remet le calcul automatique).
 - Le reçu WhatsApp détaille chaque ligne. Les anciennes fiches (texte libre) restent lisibles et se renvoient comme avant.
+- **Modifier** (sur chaque fiche) corrige le client, les articles, les montants ou la date, et annule une étape touchée par erreur (*Linge prêt*, encaissement, *Remis*). Une avance corrigée ici ne compte pas dans « Encaissé aujourd'hui ».
 - Un brouillon est gardé 12 heures si la saisie est interrompue.
 - Une fiche passe de *À traiter* à *Prêt* (client prévenu), puis *Remis* une fois le linge récupéré.
 
@@ -39,7 +41,7 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 | `app.js` | Logique de l'application |
 | `styles.css` | CSS Tailwind **précompilé** (généré, ne pas éditer à la main) |
 | `sw.js` | Service worker (cache hors-ligne) |
-| `manifest.webmanifest`, `icon.svg` | Installation sur l'écran d'accueil |
+| `manifest.webmanifest`, `icon.svg`, `icon-*.png` | Installation sur l'écran d'accueil |
 
 ## Régénérer `styles.css`
 
@@ -49,7 +51,7 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 npx tailwindcss@3 -c tailwind.config.js -i tailwind.input.css -o styles.css --minify
 ```
 
-Après une mise à jour, incrémenter `CACHE` dans `sw.js` (ex. `dekrou-v2`).
+**À chaque mise en ligne, incrémenter `CACHE` dans `sw.js`** (ex. `dekrou-v9` → `dekrou-v10`) : sans cela, les téléphones gardent l'ancienne version. La nouvelle apparaît à l'ouverture suivante.
 
 ## Mise en ligne (GitHub Pages)
 

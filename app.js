@@ -27,6 +27,10 @@
   ].map(([name, price]) => ({ name, price }));
   const PHONE_PREFIX = "225";
   const APP_NAME = "DEKROU PRESSING";
+  // Numéro WhatsApp qui reçoit les demandes de licence et les avis (ex. "2250700000000").
+  // Vide : WhatsApp demande à l'utilisateur de choisir un contact.
+  const SUPPORT_WHATSAPP = "";
+  const IOS_HELP_KEY = "dekrou_ios_help_seen";
 
   const FREE_DEPOSITS = 30;
 
@@ -90,6 +94,12 @@
     restoreReplaceBox: $("restoreReplaceBox"),
     undoRestoreBtn: $("undoRestoreBtn"),
     damagedModal: $("damagedModal"),
+    formTitle: $("formTitle"),
+    submitBtn: $("submitBtn"),
+    editSteps: $("editSteps"),
+    editStepsList: $("editStepsList"),
+    bannerText: $("pwaBannerText"),
+    bannerBtn: $("pwaBannerBtn"),
     damagedBtn: $("damagedBtn"),
     banner: $("pwaBanner"),
     toast: $("toastNotification"),
@@ -110,6 +120,8 @@
   let cart = [];            // [{ name, price, qty }]
   let totalManual = false;  // true si le total a été modifié à la main
   let autoPhone = "";       // numéro rempli automatiquement (pas tapé par l'utilisateur)
+  let editingId = null;     // fiche en cours de modification (null : nouveau dépôt)
+  let editingText = null;   // texte d'origine d'une ancienne fiche sans articles détaillés
   let storageLocked = false; // true si des fiches illisibles n'ont pas pu être mises de côté
 
   // Utilitaires
@@ -227,6 +239,9 @@
     }).filter(Boolean));
   }
 
+  // Lignes non vides qui ne donnent pas un article et un prix
+  const badCatalogLines = (text) => String(text).split("\n").map((l) => l.trim()).filter((l) => l && !parseCatalog(l).length);
+
   const catalogToText = (list) => list.map((c) => `${c.name} : ${c.price}`).join("\n");
 
   // Panier
@@ -305,6 +320,7 @@
 
   // Brouillon : on ne perd rien si un appel interrompt la saisie
   function saveDraft() {
+    if (editingId) return; // une modification ne remplace pas le brouillon du prochain dépôt
     try {
       const draft = {
         ts: Date.now(), name: el.name.value, phone: el.phone.value, note: el.items.value,
@@ -327,7 +343,7 @@
       el.phone.value = String(d.phone || "");
       el.items.value = String(d.note || "");
       el.advance.value = String(d.advance || "");
-      if (/^\d{4}-\d{2}-\d{2}$/.test(d.pickup || "")) el.pickup.value = d.pickup;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d.pickup || "") && d.pickup >= toISODate(new Date())) el.pickup.value = d.pickup;
       cart = sanitizeLines(d.cart);
       totalManual = !!d.totalManual;
       el.total.value = String(d.total || "");
@@ -409,8 +425,9 @@
     }
     const catalogText = el.setCatalog.value.trim();
     const catalog = parseCatalog(catalogText);
-    if (catalogText && !catalog.length) {
-      showToast("Tarifs non compris. Exemple : Chemise : 500", "error");
+    const bad = badCatalogLines(catalogText);
+    if (bad.length) {
+      showToast(`Prix manquant ou non compris : « ${bad[0].slice(0, 40)} ». Exemple : Chemise : 500`, "error");
       el.setCatalog.focus();
       return;
     }
@@ -493,7 +510,7 @@
       (settings.phone ? `Téléphone : ${settings.phone}\n` : "") +
       (settings.address ? `Adresse : ${settings.address}\n` : "") +
       `Identifiant appareil : ${getDeviceId()}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    window.open(`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   }
 
   async function activateLicence() {
@@ -927,6 +944,7 @@
     closeModals();
     showView("new");
     history.pushState({ v: "new" }, "");
+    el.pickup.min = toISODate(new Date());
     refreshTicket();
     refreshClientList();
     renderCart();
@@ -934,8 +952,88 @@
     calculateBalance();
   }
 
+  // Modifier une fiche : même écran que la saisie, rempli avec la fiche
+  function openEdit(id) {
+    const dep = findDeposit(id);
+    if (!dep) return;
+    openNew();
+    editingId = id;
+    cart = sanitizeLines(dep.lines);
+    autoPhone = "";
+
+    el.name.value = dep.name;
+    el.phone.value = String(dep.phone || "").replace(new RegExp("^" + PHONE_PREFIX), "");
+    el.items.value = cart.length ? dep.note || "" : dep.items;
+    editingText = cart.length ? null : { shown: el.items.value, original: dep.items };
+    el.total.value = String(dep.total);
+    totalManual = dep.total !== cartTotal();
+    el.advance.value = dep.advance ? String(dep.advance) : "";
+    el.pickup.value = dep.pickupDate || "";
+    el.ticket.textContent = dep.ticket;
+    el.formTitle.textContent = "Modifier la fiche";
+    el.submitBtn.textContent = "Enregistrer";
+    renderCart();
+    syncPickupChips();
+    calculateBalance();
+    renderEditSteps();
+  }
+
+  function endEdit() {
+    editingId = null;
+    editingText = null;
+    el.formTitle.textContent = "Nouveau dépôt";
+    el.submitBtn.textContent = "Enregistrer et envoyer";
+    el.editSteps.classList.add("hidden");
+    clearForm();
+    restoreDraft();
+    renderCart();
+    syncPickupChips();
+    calculateBalance();
+  }
+
+  // Étapes touchées par erreur : chacune s'annule ici
+  function renderEditSteps() {
+    const dep = findDeposit(editingId);
+    if (!dep) return;
+    const btn = (step, label) => `<button type="button" data-action="undo-step" data-id="${step}" class="btn-secondary w-full">${label}</button>`;
+    const html = [
+      dep.pickedAt ? btn("picked", "Annuler « Remis au client »") : "",
+      dep.paidAt && dep.settledAmount > 0 ? btn("settled", `Annuler l'encaissement de ${fmtMoney(dep.settledAmount)}`) : "",
+      dep.readyAt && !dep.pickedAt ? btn("ready", "Annuler « Linge prêt »") : "",
+    ].join("");
+    el.editStepsList.innerHTML = html;
+    el.editSteps.classList.toggle("hidden", !html);
+  }
+
+  function undoStep(step) {
+    const dep = findDeposit(editingId);
+    if (!dep) return;
+    const question = {
+      picked: "Remettre cette fiche parmi les dépôts en cours ?",
+      settled: `Annuler l'encaissement de ${fmtMoney(dep.settledAmount || 0)} ? Cette somme redeviendra à payer.`,
+      ready: "Remettre cette fiche dans « À traiter » ?",
+    }[step];
+    if (!question || !confirm(question)) return;
+    const ok = change(() => {
+      if (step === "picked") delete dep.pickedAt;
+      if (step === "ready") delete dep.readyAt;
+      if (step === "settled") {
+        dep.advance = Math.max(0, dep.advance - dep.settledAmount);
+        dep.balance = Math.max(0, dep.total - dep.advance);
+        delete dep.settledAmount;
+        delete dep.paidAt;
+      }
+    });
+    if (!ok) return;
+    if (step === "settled") el.advance.value = dep.advance ? String(dep.advance) : "";
+    calculateBalance();
+    renderEditSteps();
+    showToast("Étape annulée.");
+  }
+
   function showHome() {
     showView("home");
+    if (editingId) endEdit();
     renderDeposits();
   }
 
@@ -983,12 +1081,16 @@
   }
 
   function resetForm() {
+    clearDraft();
+    clearForm();
+  }
+
+  function clearForm() {
     el.form.reset();
     cart = [];
     totalManual = false;
     autoPhone = "";
     el.customRow.classList.add("hidden");
-    clearDraft();
     renderCart();
     el.balance.textContent = fmtMoney(0);
     el.advance.classList.remove("border-red-600");
@@ -1004,7 +1106,7 @@
       openSettings();
       return;
     }
-    if (!isPro && remainingFree() <= 0) {
+    if (!editingId && !isPro && remainingFree() <= 0) {
       openLicence();
       return;
     }
@@ -1012,7 +1114,9 @@
     const name = el.name.value.trim();
     const note = el.items.value.trim();
     const lines = cart.map((l) => ({ ...l }));
-    const items = composeItems(lines, note);
+    const items = editingText && !lines.length && note === editingText.shown.trim()
+      ? editingText.original
+      : composeItems(lines, note);
     const total = amount(el.total);
     const advance = amount(el.advance);
     const pickupDate = el.pickup.value;
@@ -1033,6 +1137,28 @@
     if (advance > total) {
       showToast("L'avance ne peut pas dépasser le montant total.", "error");
       el.advance.focus();
+      return;
+    }
+
+    const today = toISODate(new Date());
+    const edited = editingId ? findDeposit(editingId) : null;
+    if (!pickupDate || (pickupDate < today && !(edited && edited.pickupDate === pickupDate))) {
+      showToast(pickupDate ? "La date de retrait est déjà passée." : "Choisissez la date de retrait.", "error");
+      el.pickup.focus();
+      return;
+    }
+
+    if (editingId) {
+      if (!edited) { showToast("Cette fiche n'existe plus.", "error"); return; }
+      const ok = change(() => {
+        Object.assign(edited, { name, phone, items, total, advance, balance: total - advance, pickupDate });
+        if (lines.length) edited.lines = lines; else delete edited.lines;
+        if (note && lines.length) edited.note = note; else delete edited.note;
+        if (edited.settledAmount > advance) edited.settledAmount = advance;
+      });
+      if (!ok) return;
+      goBack();
+      showToast("Fiche modifiée. Touchez « Reçu » pour renvoyer le reçu.");
       return;
     }
 
@@ -1165,6 +1291,7 @@
       !paid && st !== "ready" ? btn("settle", "Encaisser", "btn-secondary btn-sm") : "",
       st === "ready" && !paid ? btn("pickup", "Remis", "btn-secondary btn-sm") : "",
       btn("resend", "Reçu", "btn-secondary btn-sm"),
+      btn("edit", "Modifier", "btn-secondary btn-sm"),
       btn("delete", "Supprimer", "btn-danger btn-sm ml-auto"),
     ].join("");
 
@@ -1289,7 +1416,7 @@
 
   function sendFeedbackWhatsApp() {
     const msg = `Bonjour, voici mon avis sur l'application Dekrou Pressing :\n\n`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    window.open(`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     closeModals();
   }
 
@@ -1302,8 +1429,24 @@
 
   window.addEventListener("appinstalled", () => el.banner.classList.add("hidden"));
 
+  // iPhone : pas de bouton d'installation possible, on explique le geste
+  function showIosHelp() {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+    if (!ios || installed || localStorage.getItem(IOS_HELP_KEY)) return;
+    el.bannerText.textContent = "Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ». " + (deposits.length
+      ? "Sauvegardez d'abord vos fiches, puis restaurez-les dans l'application installée."
+      : "Faites-le avant d'enregistrer vos premières fiches.");
+    el.bannerBtn.textContent = "Compris";
+    el.banner.classList.remove("hidden");
+  }
+
   async function installPWA() {
-    if (!deferredPrompt) return;
+    if (!deferredPrompt) {
+      trySet(IOS_HELP_KEY, "1");
+      el.banner.classList.add("hidden");
+      return;
+    }
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     deferredPrompt = null;
@@ -1350,6 +1493,8 @@
     "export-csv": exportCsv,
     "daily-recap": dailyRecap,
     "export-damaged": exportDamaged,
+    "edit": openEdit,
+    "undo-step": undoStep,
   };
 
   document.addEventListener("click", (e) => {
@@ -1381,7 +1526,7 @@
 
   window.addEventListener("storage", (e) => {
     if (e.key === STORAGE_KEY) { loadDeposits(); renderDeposits(); }
-    if (e.key === COUNTER_KEY) refreshTicket();
+    if (e.key === COUNTER_KEY && !editingId) refreshTicket();
     if (e.key === SETTINGS_KEY) loadSettings();
     if (e.key === LICENCE_KEY || e.key === CREATED_KEY) checkLicence();
   });
@@ -1400,5 +1545,6 @@
   restoreDraft();
   renderCart();
   calculateBalance();
+  showIosHelp();
   registerServiceWorker();
 })();

@@ -16,15 +16,15 @@
 
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
 
   <!-- Installation -->
   <div id="pwaBanner" class="hidden flex items-center justify-between gap-3 bg-blue-950 px-4 py-2.5 text-sm text-white">
-    <span>Installer l'application sur ce téléphone</span>
-    <button type="button" data-action="install" class="min-h-[36px] rounded-lg bg-white px-3 text-sm font-semibold text-blue-900">Installer</button>
+    <span id="pwaBannerText">Installer l'application sur ce téléphone</span>
+    <button type="button" id="pwaBannerBtn" data-action="install" class="shrink-0 min-h-[36px] rounded-lg bg-white px-3 text-sm font-semibold text-blue-900">Installer</button>
   </div>
 
   <!-- Message rapide -->
@@ -131,12 +131,17 @@
         <button type="button" data-action="back" aria-label="Retour" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
           <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
         </button>
-        <h2 class="min-w-0 flex-1 truncate text-lg font-bold">Nouveau dépôt</h2>
+        <h2 id="formTitle" class="min-w-0 flex-1 truncate text-lg font-bold">Nouveau dépôt</h2>
         <span id="ticketNumberDisplay" class="rounded-full bg-slate-100 px-3 py-1 font-mono text-[13px] font-semibold text-slate-600">—</span>
       </div>
     </header>
 
     <form id="depositForm" novalidate class="mx-auto max-w-xl space-y-4 px-4 pb-44 pt-4">
+
+      <section id="editSteps" class="card hidden space-y-3 p-4">
+        <h3 class="text-[15px] font-bold">Touché par erreur ?</h3>
+        <div id="editStepsList" class="space-y-3"></div>
+      </section>
 
       <section class="card space-y-3 p-4">
         <h3 class="text-[15px] font-bold">Client</h3>
@@ -210,7 +215,7 @@
           <span class="block text-[12px] font-medium text-slate-500">Reste à payer</span>
           <span id="balanceDisplay" class="block text-lg font-bold tabular-nums">0 FCFA</span>
         </div>
-        <button type="submit" form="depositForm" class="btn-whatsapp min-h-[52px] flex-1 text-[15px]">Enregistrer et envoyer</button>
+        <button type="submit" id="submitBtn" form="depositForm" class="btn-whatsapp min-h-[52px] flex-1 text-[15px]">Enregistrer et envoyer</button>
       </div>
     </div>
   </div>
