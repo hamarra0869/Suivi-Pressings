@@ -16,6 +16,12 @@
   const DRAFT_KEY = "dekrou_draft";
   const SNAP_KEY = "dekrou_snapshots";
   const DAMAGED_PREFIX = "dekrou_damaged_";
+  const LOCK_KEY = "dekrou_lock";
+  const LOCK_FAILS_KEY = "dekrou_lock_fails";
+  const BACKUP_KEY_KEY = "dekrou_backup_key";
+  const LOCK_AFTER_MS = 5 * 60 * 1000;
+  const LOCK_ITERATIONS = 150000;
+  const BACKUP_ITERATIONS = 310000;
   const EVENING_HOUR = 17;
   const DRAFT_MAX_AGE_MS = 12 * 3600 * 1000;
 
@@ -94,6 +100,32 @@
     restoreReplaceBox: $("restoreReplaceBox"),
     undoRestoreBtn: $("undoRestoreBtn"),
     damagedModal: $("damagedModal"),
+    viewLock: $("viewLock"),
+    lockForm: $("lockForm"),
+    lockLabel: $("lockLabel"),
+    lockInput: $("lockInput"),
+    lockError: $("lockError"),
+    lockBtn: $("lockBtn"),
+    lockForgot: $("lockForgot"),
+    lockHelp: $("lockHelp"),
+    pinModal: $("pinModal"),
+    pinForm: $("pinForm"),
+    pinCurrentBox: $("pinCurrentBox"),
+    pinCurrent: $("pinCurrent"),
+    pinNew: $("pinNew"),
+    pinRepeat: $("pinRepeat"),
+    pinOffBtn: $("pinOffBtn"),
+    pinRecoveryBox: $("pinRecoveryBox"),
+    pinRecovery: $("pinRecovery"),
+    pinStatus: $("pinStatus"),
+    backupPassStatus: $("backupPassStatus"),
+    backupPassModal: $("backupPassModal"),
+    backupPassForm: $("backupPassForm"),
+    backupPassNew: $("backupPassNew"),
+    backupPassRepeat: $("backupPassRepeat"),
+    openBackupModal: $("openBackupModal"),
+    openBackupForm: $("openBackupForm"),
+    openBackupPass: $("openBackupPass"),
     formTitle: $("formTitle"),
     submitBtn: $("submitBtn"),
     editSteps: $("editSteps"),
@@ -122,6 +154,8 @@
   let autoPhone = "";       // numéro rempli automatiquement (pas tapé par l'utilisateur)
   let editingId = null;     // fiche en cours de modification (null : nouveau dépôt)
   let editingText = null;   // texte d'origine d'une ancienne fiche sans articles détaillés
+  let locked = false;       // true tant que le code secret n'est pas tapé
+  let pendingModal = null;  // fenêtre à montrer après le code secret
   let storageLocked = false; // true si des fiches illisibles n'ont pas pu être mises de côté
 
   // Utilitaires
@@ -164,6 +198,11 @@
     toastTimer = setTimeout(() => {
       el.toast.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
     }, 3500);
+  }
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    el.toast.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
   }
 
   // Stockage
@@ -411,6 +450,8 @@
     el.setAddress.value = settings.address || "";
     el.setCatalog.value = catalogToText(getCatalog());
     refreshUndoButton();
+    el.pinStatus.textContent = readLock() ? "Activé" : "Désactivé";
+    el.backupPassStatus.textContent = readBackupKey() ? "Changer" : "À choisir";
     el.damagedBtn.classList.toggle("hidden", !storageLocked && !damagedKeys().length);
     openModal(el.settingsModal);
   }
@@ -439,6 +480,217 @@
     loadSettings();
     closeModals();
     showToast("Réglages enregistrés.");
+  }
+
+  // Dérivation d'un code ou mot de passe (PBKDF2) : on ne garde jamais le texte tapé
+  const bytesToB64 = (buf) => btoa(Array.from(new Uint8Array(buf), (b) => String.fromCharCode(b)).join(""));
+  const b64ToBytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const randomB64 = (n) => bytesToB64(crypto.getRandomValues(new Uint8Array(n)));
+
+  async function derive(secret, saltB64, iterations) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveBits"]);
+    return bytesToB64(await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt: b64ToBytes(saltB64), iterations }, base, 256));
+  }
+
+  // Code secret à l'ouverture
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  }
+
+  const readLock = () => {
+    const l = readJson(LOCK_KEY);
+    return l && l.pinSalt && l.pinHash && l.recSalt && l.recHash ? l : null;
+  };
+
+  const lockWaitSeconds = () => {
+    const f = readJson(LOCK_FAILS_KEY);
+    return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0;
+  };
+
+  // Renvoie "" si le code est bon, sinon le message à afficher. Au bout de 5 erreurs, il faut patienter.
+  async function checkCode(text, kind) {
+    const lock = readLock();
+    if (!lock) return "";
+    const wait = lockWaitSeconds();
+    if (wait) return `Trop d'essais. Réessayez dans ${wait} secondes.`;
+    const n = ((readJson(LOCK_FAILS_KEY) || {}).n || 0) + 1;
+    // Essai compté avant la vérification : fermer l'application ne le fait pas oublier
+    trySet(LOCK_FAILS_KEY, JSON.stringify({ n, until: n >= 5 ? Date.now() + Math.min(900, 30 * 2 ** (n - 5)) * 1000 : 0 }));
+    if (await derive(text, lock[kind + "Salt"], lock.iterations) === lock[kind + "Hash"]) {
+      localStorage.removeItem(LOCK_FAILS_KEY);
+      return "";
+    }
+    return n >= 5 ? `Trop d'essais. Réessayez dans ${lockWaitSeconds()} secondes.` : kind === "pin" ? "Code incorrect." : "Code de secours incorrect.";
+  }
+
+  let recoveryMode = false;
+
+  function setRecoveryMode(on) {
+    recoveryMode = on;
+    el.lockLabel.textContent = on ? "Code de secours" : "Code secret";
+    el.lockInput.value = "";
+    el.lockInput.type = on ? "text" : "password";
+    el.lockInput.inputMode = on ? "text" : "numeric";
+    el.lockInput.maxLength = on ? 20 : 6;
+    el.lockForgot.textContent = on ? "Revenir au code secret" : "Code oublié ?";
+    el.lockHelp.classList.toggle("hidden", !on);
+    el.lockError.classList.add("hidden");
+  }
+
+  function lockApp() {
+    if (locked || !readLock()) return;
+    closeModals();
+    locked = true;
+    setRecoveryMode(false);
+    showView(currentView);
+    el.lockInput.focus();
+  }
+
+  function unlockApp() {
+    locked = false;
+    el.lockInput.value = "";
+    showView(currentView);
+    if (pendingModal) { const m = pendingModal; pendingModal = null; openModal(m); }
+  }
+
+  async function submitLock(e) {
+    e.preventDefault();
+    if (el.lockBtn.disabled) return;
+    const text = recoveryMode ? el.lockInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "") : el.lockInput.value.trim();
+    if (!text) { el.lockInput.focus(); return; }
+    el.lockBtn.disabled = true;
+    try {
+      const error = await checkCode(text, recoveryMode ? "rec" : "pin");
+      el.lockError.textContent = error;
+      el.lockError.classList.toggle("hidden", !error);
+      el.lockInput.value = "";
+      if (error) { el.lockInput.focus(); return; }
+      if (recoveryMode) {
+        localStorage.removeItem(LOCK_KEY);
+        pendingModal = null;
+        unlockApp();
+        openPin();
+        showToast("Ancien code supprimé. Choisissez-en un nouveau.");
+      } else unlockApp();
+    } finally {
+      el.lockBtn.disabled = false;
+    }
+  }
+
+  let pendingLock = null;
+
+  function openPin() {
+    pendingLock = null;
+    el.pinForm.reset();
+    el.pinForm.classList.remove("hidden");
+    el.pinRecoveryBox.classList.add("hidden");
+    el.pinCurrentBox.classList.toggle("hidden", !readLock());
+    el.pinOffBtn.classList.toggle("hidden", !readLock());
+    openModal(el.pinModal);
+  }
+
+  async function submitPin(e) {
+    e.preventDefault();
+    const pin = el.pinNew.value.trim();
+    if (!/^\d{4,6}$/.test(pin)) { showToast("Choisissez un code de 4 à 6 chiffres.", "error"); el.pinNew.focus(); return; }
+    if (pin !== el.pinRepeat.value.trim()) { showToast("Les deux codes sont différents.", "error"); el.pinRepeat.focus(); return; }
+    const error = await checkCode(el.pinCurrent.value.trim(), "pin");
+    if (error) { showToast(error, "error"); return; }
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const rec = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => alphabet[b % 32]).join("");
+    const pinSalt = randomB64(16), recSalt = randomB64(16);
+    pendingLock = {
+      iterations: LOCK_ITERATIONS, pinSalt, recSalt,
+      pinHash: await derive(pin, pinSalt, LOCK_ITERATIONS), recHash: await derive(rec, recSalt, LOCK_ITERATIONS),
+    };
+    el.pinForm.reset();
+    hideToast(); // un ancien message ne doit pas cacher le code de secours
+    el.pinRecovery.textContent = rec.replace(/(.{4})(?=.)/g, "$1-");
+    el.pinForm.classList.add("hidden");
+    el.pinRecoveryBox.classList.remove("hidden");
+  }
+
+  function confirmPin() {
+    if (!pendingLock) return;
+    const ok = trySet(LOCK_KEY, JSON.stringify(pendingLock));
+    pendingLock = null;
+    el.pinRecovery.textContent = "";
+    closeModals();
+    showToast(ok ? "Code secret activé." : "Téléphone plein : code non enregistré.", ok ? "info" : "error");
+  }
+
+  async function disablePin() {
+    const error = await checkCode(el.pinCurrent.value.trim(), "pin");
+    if (error) { showToast(error, "error"); el.pinCurrent.focus(); return; }
+    localStorage.removeItem(LOCK_KEY);
+    closeModals();
+    showToast("Code secret désactivé.");
+  }
+
+  // Sauvegarde protégée : AES-256-GCM. La clé (pas le mot de passe) reste sur ce téléphone pour ne pas le redemander.
+  const readBackupKey = () => {
+    const k = readJson(BACKUP_KEY_KEY);
+    return k && k.salt && k.key && k.iterations ? k : null;
+  };
+  const cleanPassword = (s) => String(s).normalize("NFKC").trim();
+  const aesKey = (b64, use) => crypto.subtle.importKey("raw", b64ToBytes(b64), "AES-GCM", false, [use]);
+
+  async function encryptBackup(backup, k) {
+    const iv = randomB64(12);
+    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv: b64ToBytes(iv) }, await aesKey(k.key, "encrypt"),
+      new TextEncoder().encode(JSON.stringify(backup)));
+    return { app: backup.app, version: 3, encrypted: true, exportedAt: backup.exportedAt, iterations: k.iterations, salt: k.salt, iv, data: bytesToB64(data) };
+  }
+
+  // Renvoie la sauvegarde en clair, ou null si le mot de passe est faux ou le fichier abîmé
+  async function decryptBackup(file, keyB64) {
+    try {
+      const buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(file.iv) }, await aesKey(keyB64, "decrypt"), b64ToBytes(file.data));
+      return JSON.parse(new TextDecoder().decode(buf));
+    } catch (e) { return null; }
+  }
+
+  let exportAfterPassword = false;
+
+  function openBackupPass(thenExport) {
+    exportAfterPassword = thenExport === true;
+    el.backupPassForm.reset();
+    openModal(el.backupPassModal);
+  }
+
+  async function submitBackupPass(e) {
+    e.preventDefault();
+    const pass = cleanPassword(el.backupPassNew.value);
+    if (pass.length < 6) { showToast("Choisissez au moins 6 caractères.", "error"); el.backupPassNew.focus(); return; }
+    if (pass !== cleanPassword(el.backupPassRepeat.value)) { showToast("Les deux mots de passe sont différents.", "error"); el.backupPassRepeat.focus(); return; }
+    const salt = randomB64(16);
+    const key = await derive(pass, salt, BACKUP_ITERATIONS);
+    if (!trySet(BACKUP_KEY_KEY, JSON.stringify({ salt, iterations: BACKUP_ITERATIONS, key }))) {
+      showToast("Téléphone plein : mot de passe non enregistré.", "error");
+      return;
+    }
+    el.backupPassForm.reset();
+    closeModals();
+    showToast("Mot de passe enregistré.");
+    if (exportAfterPassword) { exportAfterPassword = false; await exportData(); }
+  }
+
+  let encryptedFile = null;
+
+  async function submitOpenBackup(e) {
+    e.preventDefault();
+    if (!encryptedFile) return;
+    const file = encryptedFile;
+    const key = await derive(cleanPassword(el.openBackupPass.value), file.salt, file.iterations);
+    const data = await decryptBackup(file, key);
+    if (!data) { showToast("Mot de passe incorrect, ou fichier abîmé.", "error"); el.openBackupPass.focus(); return; }
+    // Nouveau téléphone : les prochaines sauvegardes gardent le même mot de passe
+    if (!deposits.length && !readBackupKey()) trySet(BACKUP_KEY_KEY, JSON.stringify({ salt: file.salt, iterations: file.iterations, key }));
+    encryptedFile = null;
+    el.openBackupForm.reset();
+    closeModals();
+    await previewBackup(data);
   }
 
   // Licence PRO
@@ -559,10 +811,12 @@
   }
 
   async function exportData() {
+    const backupKey = readBackupKey();
+    if (!backupKey) { openBackupPass(true); return; }
     const backup = buildBackup();
     // Somme de contrôle : détecte un fichier abîmé ou modifié à la restauration
     if (window.crypto && crypto.subtle) backup.checksum = await sha256Hex(JSON.stringify(backup.deposits));
-    const json = JSON.stringify(backup, null, 2);
+    const json = JSON.stringify(await encryptBackup(backup, backupKey), null, 2);
     const base = `sauvegarde-${(settings.name || "pressing").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-${toISODate(new Date())}`;
 
     if (navigator.canShare) {
@@ -679,27 +933,45 @@
     reader.onload = async () => {
       let data;
       try { data = JSON.parse(reader.result); } catch (e) { data = null; }
-      if (!data || data.app !== "dekrou-pressing" || !Array.isArray(data.deposits)) {
-        showToast("Fichier de sauvegarde invalide.", "error");
+      if (data && data.app === "dekrou-pressing" && data.encrypted === true) {
+        const valid = [data.salt, data.iv, data.data].every((v) => typeof v === "string" && /^[A-Za-z0-9+/]+=*$/.test(v)) &&
+          Number.isInteger(data.iterations) && data.iterations > 0 && data.iterations <= 2000000;
+        if (!valid) { showToast("Fichier de sauvegarde invalide.", "error"); return; }
+        // Sauvegarde faite sur ce téléphone : inutile de redemander le mot de passe
+        const mine = readBackupKey();
+        const known = mine && mine.salt === data.salt ? await decryptBackup(data, mine.key) : null;
+        if (known) { await previewBackup(known); return; }
+        encryptedFile = data;
+        el.openBackupForm.reset();
+        openModal(el.openBackupModal);
         return;
       }
-      if (data.checksum && window.crypto && crypto.subtle) {
-        const sum = await sha256Hex(JSON.stringify(data.deposits));
-        if (sum !== data.checksum) {
-          showToast("Fichier abîmé ou modifié : restauration refusée.", "error");
-          return;
-        }
-      }
-      const clean = data.deposits.filter(isValidDeposit).map(cleanDeposit);
-      if (!clean.length) {
-        showToast("Aucune fiche dans ce fichier.", "error");
-        return;
-      }
-      pendingRestore = { data, clean };
-      openRestoreModal();
+      await previewBackup(data);
     };
     reader.readAsText(file);
     el.importFile.value = "";
+  }
+
+  // Contrôle du contenu puis aperçu
+  async function previewBackup(data) {
+    if (!data || data.app !== "dekrou-pressing" || !Array.isArray(data.deposits)) {
+      showToast("Fichier de sauvegarde invalide.", "error");
+      return;
+    }
+    if (data.checksum && window.crypto && crypto.subtle) {
+      const sum = await sha256Hex(JSON.stringify(data.deposits));
+      if (sum !== data.checksum) {
+        showToast("Fichier abîmé ou modifié : restauration refusée.", "error");
+        return;
+      }
+    }
+    const clean = data.deposits.filter(isValidDeposit).map(cleanDeposit);
+    if (!clean.length) {
+      showToast("Aucune fiche dans ce fichier.", "error");
+      return;
+    }
+    pendingRestore = { data, clean };
+    openRestoreModal();
   }
 
   function openRestoreModal() {
@@ -934,8 +1206,9 @@
   // Navigation entre l'accueil et la saisie
   function showView(name) {
     currentView = name;
-    el.viewHome.classList.toggle("hidden", name !== "home");
-    el.viewNew.classList.toggle("hidden", name !== "new");
+    el.viewLock.classList.toggle("hidden", !locked);
+    el.viewHome.classList.toggle("hidden", locked || name !== "home");
+    el.viewNew.classList.toggle("hidden", locked || name !== "new");
     window.scrollTo(0, 0);
   }
 
@@ -1407,6 +1680,7 @@
 
   // Modale retours
   function openModal(m) {
+    if (locked) { pendingModal = m; return; }
     closeModals();
     m.classList.remove("hidden");
   }
@@ -1468,7 +1742,7 @@
     "open-licence": openLicence,
     "request-licence": requestLicence,
     "activate-licence": activateLicence,
-    "export": exportData,
+    "export": () => exportData(),
     "import": () => el.importFile.click(),
     "send-feedback": sendFeedbackWhatsApp,
     "resend": (id) => { const d = findDeposit(id); if (d) sendWhatsAppReceipt(d); },
@@ -1495,6 +1769,11 @@
     "export-damaged": exportDamaged,
     "edit": openEdit,
     "undo-step": undoStep,
+    "lock-forgot": () => { setRecoveryMode(!recoveryMode); el.lockInput.focus(); },
+    "open-pin": openPin,
+    "pin-confirm": confirmPin,
+    "pin-off": disablePin,
+    "open-backup-pass": () => openBackupPass(false),
   };
 
   document.addEventListener("click", (e) => {
@@ -1509,6 +1788,10 @@
 
   el.form.addEventListener("submit", handleSubmit);
   el.settingsForm.addEventListener("submit", saveSettings);
+  el.lockForm.addEventListener("submit", submitLock);
+  el.pinForm.addEventListener("submit", submitPin);
+  el.backupPassForm.addEventListener("submit", submitBackupPass);
+  el.openBackupForm.addEventListener("submit", submitOpenBackup);
   el.importFile.addEventListener("change", () => importData(el.importFile.files[0]));
   el.total.addEventListener("input", () => {
     totalManual = el.total.value !== "";
@@ -1520,7 +1803,12 @@
   el.form.addEventListener("input", saveDraft);
   el.name.addEventListener("input", onNameInput);
   el.search.addEventListener("input", renderDeposits);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshBackupBanner(); });
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt >= LOCK_AFTER_MS) lockApp();
+    refreshBackupBanner();
+  });
   setInterval(refreshBackupBanner, 5 * 60 * 1000);
   el.pickup.addEventListener("input", syncPickupChips);
 
@@ -1532,6 +1820,7 @@
   });
 
   // Démarrage
+  lockApp();
   loadSettings();
   loadDeposits();
   if (localStorage.getItem(CREATED_KEY) === null) localStorage.setItem(CREATED_KEY, String(deposits.length));

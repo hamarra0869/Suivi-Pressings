@@ -24,10 +24,17 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 - Un brouillon est gardé 12 heures si la saisie est interrompue.
 - Une fiche passe de *À traiter* à *Prêt* (client prévenu), puis *Remis* une fois le linge récupéré.
 
+## Code secret
+
+- Facultatif (Réglages) : 4 à 6 chiffres, demandé à l'ouverture et après 5 minutes en arrière-plan. Au-delà de 5 erreurs, l'attente s'allonge.
+- Un code de secours est affiché une fois à la création. Il supprime le code secret en cas d'oubli.
+- C'est un verrou d'écran : les fiches ne sont pas chiffrées dans le téléphone. Le verrouillage du téléphone reste nécessaire.
+
 ## Sauvegarde et exports
 
 - Une carte sur l'accueil indique l'état de la sauvegarde : verte (à jour), orange (à faire, dès 17 h s'il y a eu des changements), rouge (aucune sauvegarde ou plus de 7 jours).
-- **Sauvegarder** crée un fichier de restauration (format version 2 avec somme de contrôle). Les anciens fichiers (version 1) restent acceptés.
+- **Sauvegarder** crée un fichier chiffré (format version 3 : AES-256-GCM, clé tirée du mot de passe par PBKDF2). Le mot de passe est choisi à la première sauvegarde. La clé reste sur le téléphone pour ne pas le redemander ; un autre téléphone le demande. Mot de passe perdu = fichier illisible.
+- Les anciens fichiers non chiffrés (versions 1 et 2) restent acceptés. Le **Tableau Excel** n'est pas chiffré.
 - **Restaurer** montre d'abord un aperçu (date, nombre de fiches, fiches qui seraient ajoutées), puis propose *Fusionner* (n'efface rien) ou *Remplacer toutes mes fiches*. L'état précédent est copié avant : **Annuler la dernière restauration** (Réglages) le remet.
 - Un fichier abîmé ou modifié à la main est refusé.
 - **Tableau Excel** exporte les fiches en CSV (séparateur `;`, lisible dans Excel et Google Sheets). **Récap du jour** prépare un message WhatsApp : dépôts reçus, encaissé, linge prêt, retards, reste à encaisser.
@@ -51,7 +58,7 @@ Une sauvegarde (⚙️ → Sauvegarder / Restaurer) permet de changer de télép
 npx tailwindcss@3 -c tailwind.config.js -i tailwind.input.css -o styles.css --minify
 ```
 
-**À chaque mise en ligne, incrémenter `CACHE` dans `sw.js`** (ex. `dekrou-v9` → `dekrou-v10`) : sans cela, les téléphones gardent l'ancienne version. La nouvelle apparaît à l'ouverture suivante.
+**À chaque mise en ligne, incrémenter `CACHE` dans `sw.js`** (ex. `dekrou-v10` → `dekrou-v11`) : sans cela, les téléphones gardent l'ancienne version. La nouvelle apparaît à l'ouverture suivante.
 
 ## Mise en ligne (GitHub Pages)
 

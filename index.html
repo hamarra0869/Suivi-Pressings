@@ -32,6 +32,26 @@
     <span id="toastMessage"></span>
   </div>
 
+  <!-- ===================== CODE SECRET ===================== -->
+  <div id="viewLock" class="hidden min-h-screen bg-blue-900 px-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <div class="mx-auto max-w-xl space-y-4 pt-4">
+      <div class="text-center text-white">
+        <img src="icon.svg" alt="" class="mx-auto h-14 w-14 rounded-xl">
+        <h1 class="mt-3 text-xl font-bold">Dekrou Pressing</h1>
+      </div>
+      <form id="lockForm" novalidate class="card space-y-3 p-4">
+        <div>
+          <label for="lockInput" id="lockLabel" class="label">Code secret</label>
+          <input type="password" id="lockInput" class="field text-center" inputmode="numeric" autocomplete="off" maxlength="6">
+        </div>
+        <p id="lockError" role="alert" class="hidden text-[14px] font-medium text-red-700"></p>
+        <button type="submit" id="lockBtn" class="btn-primary w-full">Ouvrir</button>
+        <button type="button" id="lockForgot" data-action="lock-forgot" class="btn-secondary w-full">Code oublié ?</button>
+        <p id="lockHelp" class="hidden text-[13px] text-slate-500">Tapez le code de secours noté à la création du code secret. Sans lui, il faudra effacer les données de l'application dans les réglages du téléphone, puis restaurer votre sauvegarde.</p>
+      </form>
+    </div>
+  </div>
+
   <!-- ===================== ACCUEIL ===================== -->
   <div id="viewHome">
 
@@ -256,7 +276,7 @@
 
       <div class="space-y-3 border-t border-slate-200 pt-4">
         <h4 class="text-sm font-bold">Sauvegarde et exports</h4>
-        <p class="text-[13px] text-slate-500">Les fiches sont enregistrées sur ce téléphone uniquement. Envoyez régulièrement la sauvegarde dans WhatsApp, Google Drive ou Gmail.</p>
+        <p class="text-[13px] text-slate-500">Les fiches sont enregistrées sur ce téléphone uniquement. Envoyez régulièrement la sauvegarde dans WhatsApp, Google Drive ou Gmail. Elle est protégée par votre mot de passe.</p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" data-action="export" class="btn-primary">Sauvegarder</button>
           <button type="button" data-action="import" class="btn-secondary">Restaurer</button>
@@ -268,11 +288,19 @@
           <button type="button" data-action="export-csv" class="btn-secondary text-[14px]">Tableau Excel</button>
           <button type="button" data-action="daily-recap" class="btn-secondary text-[14px]">Récap du jour</button>
         </div>
-        <p class="text-[12px] text-slate-500">Le tableau s'ouvre dans Excel ou Google Sheets. Le récap du jour (dépôts, encaissements, retards) s'envoie par WhatsApp.</p>
+        <p class="text-[12px] text-slate-500">Le tableau s'ouvre dans Excel ou Google Sheets. Il n'est pas protégé et contient les numéros des clients. Le récap du jour (dépôts, encaissements, retards) s'envoie par WhatsApp.</p>
       </div>
 
       <div class="space-y-1 border-t border-slate-200 pt-2">
-        <button type="button" data-action="open-licence" class="flex min-h-[48px] w-full items-center justify-between text-sm">
+        <button type="button" data-action="open-pin" class="flex min-h-[48px] w-full items-center justify-between text-sm">
+          <span class="font-bold">Code secret à l'ouverture</span>
+          <span id="pinStatus" class="text-slate-500">Désactivé</span>
+        </button>
+        <button type="button" data-action="open-backup-pass" class="flex min-h-[48px] w-full items-center justify-between border-t border-slate-100 text-sm">
+          <span class="font-bold">Mot de passe de sauvegarde</span>
+          <span id="backupPassStatus" class="text-slate-500">À choisir</span>
+        </button>
+        <button type="button" data-action="open-licence" class="flex min-h-[48px] w-full items-center justify-between border-t border-slate-100 text-sm">
           <span class="font-bold">Licence</span>
           <span id="settingsLicenceStatus" class="text-slate-500">Essai</span>
         </button>
@@ -303,6 +331,78 @@
         <p class="text-[12px] text-slate-500">Efface les fiches actuelles. Une copie est gardée pour pouvoir annuler.</p>
       </div>
       <button type="button" data-action="close-modal" class="btn-secondary w-full">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Code secret -->
+  <div id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle" class="modal hidden">
+    <div class="modal-panel space-y-4">
+      <button type="button" data-action="close-modal" aria-label="Fermer" class="modal-close">
+        <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <h3 id="pinTitle" class="pr-10 text-xl font-bold">Code secret</h3>
+      <form id="pinForm" novalidate class="space-y-3">
+        <p class="text-[13px] text-slate-500">Demandé à l'ouverture, puis après 5 minutes sans utiliser l'application.</p>
+        <div id="pinCurrentBox" class="hidden">
+          <label for="pinCurrent" class="label">Code actuel</label>
+          <input type="password" id="pinCurrent" class="field" inputmode="numeric" autocomplete="off" maxlength="6">
+        </div>
+        <div>
+          <label for="pinNew" class="label">Nouveau code (4 à 6 chiffres)</label>
+          <input type="password" id="pinNew" class="field" inputmode="numeric" autocomplete="off" maxlength="6">
+        </div>
+        <div>
+          <label for="pinRepeat" class="label">Répétez le nouveau code</label>
+          <input type="password" id="pinRepeat" class="field" inputmode="numeric" autocomplete="off" maxlength="6">
+        </div>
+        <button type="submit" class="btn-primary w-full">Continuer</button>
+        <button type="button" id="pinOffBtn" data-action="pin-off" class="btn-danger hidden w-full border border-red-200">Désactiver le code</button>
+      </form>
+      <div id="pinRecoveryBox" class="hidden space-y-3">
+        <p class="text-[14px] text-slate-700">Notez ce code de secours sur papier. Il ouvre l'application si vous oubliez votre code secret, et il ne sera plus affiché.</p>
+        <p id="pinRecovery" class="select-all rounded-xl bg-slate-100 px-4 py-3 text-center font-mono text-lg font-bold"></p>
+        <button type="button" data-action="pin-confirm" class="btn-primary w-full">Je l'ai noté, activer le code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mot de passe de sauvegarde -->
+  <div id="backupPassModal" role="dialog" aria-modal="true" aria-labelledby="backupPassTitle" class="modal hidden">
+    <div class="modal-panel space-y-4">
+      <button type="button" data-action="close-modal" aria-label="Fermer" class="modal-close">
+        <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <h3 id="backupPassTitle" class="pr-10 text-xl font-bold">Protéger la sauvegarde</h3>
+      <form id="backupPassForm" novalidate class="space-y-3">
+        <p class="text-[14px] text-slate-700">Ce mot de passe sera demandé pour ouvrir la sauvegarde sur un autre téléphone. Notez-le : personne ne peut le retrouver à votre place.</p>
+        <div>
+          <label for="backupPassNew" class="label">Mot de passe (6 caractères au moins)</label>
+          <input type="password" id="backupPassNew" class="field" autocomplete="off" maxlength="100">
+        </div>
+        <div>
+          <label for="backupPassRepeat" class="label">Répétez le mot de passe</label>
+          <input type="password" id="backupPassRepeat" class="field" autocomplete="off" maxlength="100">
+        </div>
+        <button type="submit" id="backupPassBtn" class="btn-primary w-full">Enregistrer</button>
+        <p class="text-[12px] text-slate-500">Les sauvegardes déjà envoyées gardent leur ancien mot de passe.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ouvrir une sauvegarde protégée -->
+  <div id="openBackupModal" role="dialog" aria-modal="true" aria-labelledby="openBackupTitle" class="modal hidden">
+    <div class="modal-panel space-y-4">
+      <button type="button" data-action="close-modal" aria-label="Fermer" class="modal-close">
+        <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <h3 id="openBackupTitle" class="pr-10 text-xl font-bold">Sauvegarde protégée</h3>
+      <form id="openBackupForm" novalidate class="space-y-3">
+        <div>
+          <label for="openBackupPass" class="label">Mot de passe de cette sauvegarde</label>
+          <input type="password" id="openBackupPass" class="field" autocomplete="off" maxlength="100">
+        </div>
+        <button type="submit" class="btn-primary w-full">Ouvrir</button>
+      </form>
     </div>
   </div>
 

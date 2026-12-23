@@ -1,4 +1,4 @@
-const CACHE = "dekrou-v9";
+const CACHE = "dekrou-v10";
 const ASSETS = ["./", "index.html", "app.js", "styles.css", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
