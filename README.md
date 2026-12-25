@@ -60,6 +60,16 @@ npx tailwindcss@3 -c tailwind.config.js -i tailwind.input.css -o styles.css --mi
 
 **À chaque mise en ligne, incrémenter `CACHE` dans `sw.js`** (ex. `dekrou-v10` → `dekrou-v11`) : sans cela, les téléphones gardent l'ancienne version. La nouvelle apparaît à l'ouverture suivante.
 
+## Tests
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+Les deux premières commandes ne servent qu'une fois. Les tests ouvrent l'application dans un navigateur et vérifient les dépôts et encaissements, la sauvegarde et la restauration, et la limite d'essai avec la licence. Aucun message WhatsApp n'est envoyé.
+
 ## Mise en ligne (GitHub Pages)
 
 1. GitHub → **Settings** → **Pages**.

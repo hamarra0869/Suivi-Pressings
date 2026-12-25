@@ -1,0 +1,11 @@
+{
+  "name": "suivi-pressings",
+  "private": true,
+  "description": "Outils de test uniquement : l'application n'a aucune dépendance.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
